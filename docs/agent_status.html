@@ -104,12 +104,12 @@ h1{font-size:28px;font-weight:700;margin:0;text-wrap:balance}
 <script>
 /* 작업 데이터 — 에이전트를 맡길 때마다 이 블록만 고친다 (progress: 0~100) */
 var JOB={
-  updated:"2026-12-02 09:30 KST",updatedISO:"2026-12-02T00:30:37Z",
-  main:{name:"메인 에이전트",task:"수시 브리핑 · 안전관리자 신입 채용 (12/02) · 종합건설 시평 50위까지 계약직 포함으로 조건 변경",note:"완료 · 신규 9건(시평 3~20위 현장 계약직) · 전체 31건 · 브리핑 아티팩트 게시·Gmail 발송·커밋."},
+  updated:"2026-12-02 09:31 KST",updatedISO:"2026-12-02T00:31:51Z",
+  main:{name:"메인 에이전트",task:"수시 브리핑 · 안전관리자 신입 채용 (12/02) · 종합건설 계약직은 시평 10위 이내만",note:"완료 · 시평 11~50위 계약직 6건 제외 · 신규 3건(GS·포스코이앤씨·DL) · 전체 25건 · 브리핑 재게시·커밋."},
   subs:[
-   {name:"조건 변경 반영",order:"하청 1",status:"done",progress:100,task:"README·build.py 규칙 수정",result:"시평 50위 이내 정규직·계약직"},
-   {name:"제외 공고 재검토",order:"하청 2",status:"done",progress:100,task:"수집분·제외 목록에서 시평 11~50위 계약직 공고 다시 확인",result:"9건 추가 · 7건 계속 제외(직영·경력·사용자 제외 시리즈 등)"},
-   {name:"매칭·게시",order:"하청 3",status:"done",progress:100,task:"매칭 → 브리핑 게시 · 메일 · 커밋",result:"112건 채점 · 브리핑 v61 · 메일 발송"}
+   {name:"조건 되돌림",order:"하청 1",status:"done",progress:100,task:"README·build.py 규칙: 50위 정규직 · 10위 계약직",result:"반영"},
+   {name:"계약직 공고 정리",order:"하청 2",status:"done",progress:100,task:"시평 11~50위 계약직 공고 제외",result:"6건 제외(한화·계룡 2·효성 3)"},
+   {name:"매칭·게시",order:"하청 3",status:"done",progress:100,task:"매칭 → 브리핑 재게시 · 커밋",result:"106건 채점 · 브리핑 v62"}
   ]
 };
 

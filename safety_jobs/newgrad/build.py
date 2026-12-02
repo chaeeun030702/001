@@ -282,7 +282,7 @@ def build(today, M=None, CR=None, out=None):
     bc = Counter(b['label'] for p in live for b in p.get('benefits', []))
     bb = bars([(k, bc.get(k, 0), 'pri2') for k in BNF_KEYS], 'pri2')
     exrows = ''.join(f'<tr><td class="er">{E(x["reason"])}</td><td class="num">{len(x["items"])}</td><td>{E(" · ".join(x["items"]))}</td></tr>' for x in exc)
-    rules = ('<table class="rules"><tr><th class="ok">포함</th><td>신입 · 경력무관 · 신입/경력 | 100대 그룹 계열사 | 외국계(한국 근무) | 공공기관·협회 | 종합건설 시평 50위 이내(정규직·계약직) | 설계사 10위 이내</td></tr>'
+    rules = ('<table class="rules"><tr><th class="ok">포함</th><td>신입 · 경력무관 · 신입/경력 | 100대 그룹 계열사 | 외국계(한국 근무) | 공공기관·협회 | 종합건설 시평 50위 이내 정규직 · 10위 이내 계약직 | 설계사 10위 이내</td></tr>'
              '<tr><th class="no">제외</th><td>경력직 전용(경력 N년 이상) | 감시단·감시원 | 전기안전관리자 | 전문건설업체 | 안전이 주업무가 아닌 직종</td></tr>'
              '<tr><th>표시</th><td><b style="color:var(--primary)">파란 글씨 = 오늘 새로 찾은 공고</b> · <b class="no">빨간 접수기한 = 3일 이내 마감</b> · <b style="color:var(--orange)">주황 = 계약직</b> · 숫자 타일을 누르면 해당 목록으로 이동</td></tr></table>')
     now = datetime.datetime.now(KST).strftime('%H:%M')
