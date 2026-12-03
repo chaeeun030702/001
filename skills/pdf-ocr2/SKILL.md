@@ -110,4 +110,5 @@ python3 $S/ocr_index.py search ocr.db 보험가입 대수선 --new-only --exclud
 - `scripts/verify_ocr.py`: 결과 검증
 - `scripts/make_kr_ttf.py`: 한글 OTF/TTC를 편집층용 TTF로 변환
 - `references/속도_벤치마크.md`: 1판 대비 측정 결과, 빠른 모드를 넣지 않은 이유
+- `references/설치_가이드.md`: Tesseract·OCRmyPDF 설치(Linux·macOS·Windows), 막히는 곳 해결표
 - `references/운영_노하우.md`: 큰 파일 전달(25MB 조각·해시 대조), 열린 파일 zip 압축, 분석 활용 시 주의점. 막히면 먼저 읽는다.
