@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07",
+ "updated": "2026-12-08",
  "postings": [
   {
    "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55286827",
@@ -4420,6 +4420,51 @@
    "via": "사용자 스크린샷 (12/07 추가 요청)",
    "keep_exp": true,
    "detail_text": "컬리 EHS 안전관리자(김포). 정규직, 경력 1년 이상, 채용 시 마감 (스크린샷 D-55 기준 약 2027-01-31). 이전 공고(잡코리아 49977230)는 제외 확정됨, 이번 사람인 55734873 공고는 사용자 요청으로 추가. (12/07 사람인 55734873 확인)"
+  },
+  {
+   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55766632",
+   "company": "(주)쎄트렉아이",
+   "company_url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55766632",
+   "title": "[계약직] 산업안전관리 담당자",
+   "group": "big",
+   "who": "한화그룹 계열 · 인공위성 제조 (대전) · 코스닥",
+   "listed": "코스닥",
+   "note": "대전 사업장 법정 안전관리자 · 1년 계약직(최대 2년, 정규직 전환 대상 아님) · 신입 가능",
+   "employment": "계약직 1년 (연장 가능, 최대 2년 · 정규직 전환 없음)",
+   "conv": false,
+   "level": "신입",
+   "qualification": "신입 가능 · 전문학사 이상 · 안전관리자 선임 자격(산업안전기사 등)",
+   "preferred": "안전·기계·전기 관련 학과, 사업장 안전관리 업무 경험",
+   "deadline": "2026-12-20",
+   "source": "사람인 (수집기)",
+   "benefits": [
+    {
+     "label": "자녀학자금",
+     "kind": "web",
+     "url": "https://m.saramin.co.kr/job-search/company-info-view?csn=QTRhcS8xeTVMaTBiNjhsOTlsUkFPUT09",
+     "title": "ChatGPT 웹 조사: 사람인 복지 · 국내 대학생 자녀 학자금"
+    },
+    {
+     "label": "주거지원",
+     "kind": "web",
+     "url": "https://www.incruit.com/company/1114470",
+     "title": "ChatGPT 웹 조사: 전세자금 무이자 대출·신규입사자 주거안정지원"
+    }
+   ],
+   "starter": {
+    "pay": "약 3,500만원 (대졸 신입, 정규직 기준)",
+    "basis": "잡코리아 연봉정보 (ChatGPT 웹 조사)",
+    "url": "https://www.jobkorea.co.kr/company/1455465/Salary"
+   },
+   "employees": {
+    "count": "약 513명",
+    "basis": "2025 사업보고서 (ChatGPT 웹 조사)",
+    "url": "https://m.saramin.co.kr/job-search/company-info-view?csn=QTRhcS8xeTVMaTBiNjhsOTlsUkFPUT09"
+   },
+   "search_firm": false,
+   "first_seen": "2026-12-08",
+   "via": "수집기 신규 (12/08)",
+   "detail_text": "쎄트렉아이 [계약직] 산업안전관리 담당자. 업무: 산업안전보건법에 따른 안전관리자 업무, 사업장 순회점검으로 유해위험요인 확인·개선, 위험성평가 실시 및 개선대책 이행 확인, 안전관련 문서 작성·관리. 자격: 전문학사 이상, 산업안전보건법에 따른 안전관리자 선임 자격 보유. 우대: 관련학과(안전, 기계, 전기 등) 졸업자, 사업장 안전관리 업무 경험자. 전형: 서류 → 1차 면접(실무) → 채용검진 → 최종합격. 1년 계약직, 정규직 전환 대상 아님, 상황에 따라 연장 가능하나 최대 2년. 남성 병역필 또는 면제, 해외여행 결격사유 없음. 마감 2026-12-20. (12/08 사람인 55766632 원문 확인)"
   }
  ]
 }
