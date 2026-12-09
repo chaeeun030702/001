@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""pdf-ocr2: PDF 그림 속 글자 OCR(검색층 + 편집 레이어, 기본 꺼짐) — 1판 품질 + 캐시판.
+
+사용: python3 pdf_ocr2.py 입력.pdf 출력.pdf [--cache 폴더] [--pages 1,5-7] [--jobs N] [--dpi 400]
+                         [--no-base] [--layers-on] [--font 경로.ttf]
+
+처리 방식은 1판(pdf_ocr.py)과 같은 품질 기준이다.
+  기본 OCR: ocrmypdf --redo-ocr (전 쪽)
+  그림 OCR: 그림마다 400dpi로 psm11 · psm6 · 반전(psm11) 3패스, 글자 없는 그림도 거르지 않음
+  회전 그림: 200px 넘는 그림은 모두 OSD로 방향 감지. 돌아간 그림은 바로 읽은 결과와 돌려 읽은 결과를 함께 씀
+
+1판 대비 추가한 것
+  1) 그림 결과 캐시(--cache): 같은 그림(머리말·로고·반복 도식, 다시 돌리는 문서)은 한 번만 OCR.
+     캐시 열쇠 = 렌더링 픽셀 + 크기 + dpi + 처리 방식 판번호 + Tesseract 버전 + 언어.
+     이 중 하나라도 바뀌면 캐시를 쓰지 않고 새로 읽는다(설정이 다른 결과가 섞이지 않음).
+  2) Tesseract 내부 스레드 끔(OMP_THREAD_LIMIT=1) — 프로세스 병렬과 충돌 방지
+  3) 진행 로그에 그림·캐시·패스·OSD 통계
+"""
+import argparse, csv, hashlib, io, json, os, re, subprocess, sys, tempfile, shutil, time
+os.environ.setdefault('OMP_THREAD_LIMIT', '1')
+import pymupdf as fitz, numpy as np
+from PIL import Image, ImageOps
+from multiprocessing import Pool
+
+ENV = dict(os.environ, OMP_THREAD_LIMIT='1')
+LANG = 'kor+eng'
+METHOD = 'full-v2'          # 처리 방식이 바뀌면 이 값을 올린다 → 예전 캐시 자동 무효
+OPT = {}
+
+
+def find_font():
+    for f in ['/root/.fonts/NanumGothicPDF-Regular.ttf', '/usr/share/fonts/truetype/nanum/NanumGothic.ttf']:
+        if os.path.exists(f): return f
+    out = subprocess.run(['fc-list', ':lang=ko', 'file'], capture_output=True, text=True).stdout.split()
+    tt = [x.rstrip(':') for x in out if x.rstrip(':').lower().endswith('.ttf')]
+    if not tt: sys.exit('한글 TTF 글꼴이 없습니다. make_kr_ttf.py로 만든 뒤 --font 로 지정하세요.')
+    return tt[0]
+
+
+def tess_version():
+    out = subprocess.run(['tesseract', '--version'], capture_output=True, text=True)
+    return (out.stdout or out.stderr).split('\n')[0].strip()
+
+
+def tess(img, psm, conf):
+    fd, fn = tempfile.mkstemp(suffix='.png'); os.close(fd); img.save(fn)
+    out = subprocess.run(['tesseract', fn, 'stdout', '-l', LANG, '--psm', str(psm), 'tsv'],
+                         capture_output=True, text=True, env=ENV).stdout
+    os.remove(fn)
+    rows = []
+    for r in csv.DictReader(io.StringIO(out), delimiter='\t', quoting=csv.QUOTE_NONE):
+        if r['level'] == '5' and r['text'].strip() and float(r['conf']) >= conf:
+            rows.append([int(r['left']), int(r['top']), int(r['width']), int(r['height']), r['text'].strip(),
+                         (r['block_num'], r['par_num'], r['line_num'])])
+    return rows
+
+
+def osd_rot(img):
+    sm = img.copy(); sm.thumbnail((1600, 1600))
+    fd, fn = tempfile.mkstemp(suffix='.png'); os.close(fd); sm.save(fn)
+    out = subprocess.run(['tesseract', fn, 'stdout', '--psm', '0'], capture_output=True, text=True, env=ENV).stdout
+    os.remove(fn)
+    m = re.search(r'Rotate: (\d+)', out); c = re.search(r'Orientation confidence: ([\d.]+)', out)
+    if m and c and float(c.group(1)) >= 2: return int(m.group(1))
+    return 0
+
+
+def merge(ws):
+    """OCR이 '절'+'탄'+'기'처럼 쪼갠 글자를 한 낱말로 붙인 후보를 추가."""
+    out = []
+    for a in sorted(ws, key=lambda a: a[0]):
+        for m in out:
+            H = max(m[3], a[3])
+            if abs((a[1] + a[3] / 2) - (m[1] + m[3] / 2)) < 0.45 * H and -1.5 * H <= a[0] - (m[0] + m[2]) < 0.7 * H:
+                m[4] += a[4]; b = max(m[1] + m[3], a[1] + a[3]); m[1] = min(m[1], a[1]); m[3] = b - m[1]
+                m[2] = max(m[0] + m[2], a[0] + a[2]) - m[0]; m[6] += 1; break
+        else: out.append(a[:5] + [None, 1])
+    return [m[:5] for m in out if m[6] > 1]
+
+
+def regions(page):
+    out = []
+    for i in page.get_image_info():
+        R = fitz.Rect(i['bbox']) & page.rect
+        if R.get_area() <= 2000: continue
+        if any(abs(R.x0 - q.x0) < 1 and abs(R.y0 - q.y0) < 1 and abs(R.x1 - q.x1) < 1 and abs(R.y1 - q.y1) < 1 for q in out):
+            continue
+        out.append(R)
+    return out
+
+
+def edit_lines(ws, A, Z):
+    lines = {}
+    for x in ws: lines.setdefault(x[5], []).append(x)
+    res = []
+    for _, L in lines.items():
+        L = [x for x in L if x[4]]; L.sort(key=lambda x: x[0])
+        if not L: continue
+        grp = [[L[0]]]
+        for x in L[1:]:
+            p = grp[-1][-1]
+            if x[0] - (p[0] + p[2]) > 1.2 * x[3]: grp.append([x])
+            else: grp[-1].append(x)
+        for gg in grp:
+            x0 = min(a[0] for a in gg); y0 = min(a[1] for a in gg); x1 = max(a[0] + a[2] for a in gg); y1 = max(a[1] + a[3] for a in gg)
+            txt = gg[0][4]
+            for p, q in zip(gg, gg[1:]): txt += ('' if q[0] - (p[0] + p[2]) < 0.35 * q[3] else ' ') + q[4]
+            if (y1 - y0) / Z < 3 or (y1 - y0) / Z > 40: continue
+            pad = 3
+            ring = np.concatenate([A[max(y0 - pad, 0):y0, x0:x1].reshape(-1, 3), A[y1:y1 + pad, x0:x1].reshape(-1, 3),
+                                   A[y0:y1, max(x0 - pad, 0):x0].reshape(-1, 3), A[y0:y1, x1:x1 + pad].reshape(-1, 3)])
+            inner = A[y0:y1, x0:x1].reshape(-1, 3)
+            if len(ring) == 0 or len(inner) == 0 or np.std(ring, 0).mean() > 40: continue
+            bg = np.median(ring, 0); d = np.abs(inner - bg).sum(1); fg = inner[d >= np.percentile(d, 85)].mean(0)
+            res.append(((x0, y0, x1, y1), txt, tuple(float(v) for v in bg / 255), tuple(float(v) for v in fg / 255)))
+    return res
+
+
+def ocr_region(im, Z):
+    """그림 한 장 OCR(3패스 + OSD). 좌표는 그림 픽셀 기준."""
+    g0 = ImageOps.autocontrast(im.convert('L')); A = np.asarray(im).astype(int)
+    st = {'passes': 0, 'osd': 0}
+    W0, H0 = g0.size
+
+    def run(rot):
+        g = {90: g0.rotate(-90, expand=True), 270: g0.rotate(90, expand=True), 180: g0.rotate(180, expand=True)}.get(rot, g0)
+
+        def back(l, t, w, h):
+            if rot == 90: return t, H0 - (l + w), t + h, H0 - l
+            if rot == 270: return W0 - (t + h), l, W0 - t, l + w
+            if rot == 180: return W0 - (l + w), H0 - (t + h), W0 - l, H0 - t
+            return l, t, l + w, t + h
+        search = []; edit = []
+        for img, psm in [(g, 11), (g, 6), (ImageOps.invert(g), 11)]:
+            ws = tess(img, psm, 50); st['passes'] += 1
+            for l, t, w_, h, tx in [x[:5] for x in ws] + merge(ws):
+                tx = re.sub(r'[|_~`]', '', tx)
+                if not re.search(r'[가-힣A-Za-z0-9]', tx): continue
+                search.append((*back(l, t, w_, h), tx))
+            if psm == 11 and img is g and not rot:
+                edit = edit_lines(ws, A, Z)
+        return search, edit
+
+    search, edit = run(0)
+    if min(W0, H0) > 200:
+        st['osd'] = 1
+        rot = osd_rot(g0)
+        if rot:
+            s2, _ = run(rot); search += s2
+    return search, edit, st
+
+
+def cache_key(pix, dpi):
+    meta = f'{pix.w}x{pix.h}|dpi={dpi}|{METHOD}|{OPT["tver"]}|{LANG}'.encode()
+    return hashlib.sha1(pix.samples + meta).hexdigest()
+
+
+def work(arg):
+    src, pno = arg
+    page = fitz.open(src)[pno]
+    native = [fitz.Rect(w[:4]) for w in page.get_text('words')]
+    search = []; edit = []; stats = {'imgs': 0, 'cache': 0, 'passes': 0, 'osd': 0}
+    dpi = OPT['dpi']; Z = dpi / 72
+    for R in regions(page):
+        pix = page.get_pixmap(dpi=dpi, clip=R)
+        cf = os.path.join(OPT['cache'], cache_key(pix, dpi) + '.json') if OPT.get('cache') else None
+        stats['imgs'] += 1
+        if cf and os.path.exists(cf):
+            s, e = json.load(open(cf, encoding='utf-8')); stats['cache'] += 1
+        else:
+            im = Image.frombytes('RGB', (pix.w, pix.h), pix.samples)
+            s, e, st = ocr_region(im, Z)
+            stats['passes'] += st['passes']; stats['osd'] += st['osd']
+            if cf:
+                tmpf = cf + f'.{os.getpid()}'
+                json.dump([s, e], open(tmpf, 'w', encoding='utf-8'), ensure_ascii=False); os.replace(tmpf, cf)
+        for x0, y0, x1, y1, tx in s:
+            search.append((R.x0 + x0 / Z, R.y0 + y0 / Z, R.x0 + x1 / Z, R.y0 + y1 / Z, tx))
+        for (x0, y0, x1, y1), txt, bg, fg in e:
+            Rr = fitz.Rect(R.x0 + x0 / Z, R.y0 + y0 / Z, R.x0 + x1 / Z, R.y0 + y1 / Z)
+            if any(Rr.intersects(N) and (Rr & N).get_area() > 0.3 * Rr.get_area() for N in native): continue
+            edit.append((tuple(Rr), txt, tuple(bg), tuple(fg)))
+    return pno, search, edit, stats
+
+
+def init(opt):
+    OPT.update(opt)
+
+
+def parse_pages(s, n):
+    if not s: return list(range(n))
+    out = []
+    for p in s.split(','):
+        a, _, b = p.partition('-'); out += list(range(int(a) - 1, int(b or a)))
+    return [x for x in out if 0 <= x < n]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('input'); ap.add_argument('output')
+    ap.add_argument('--pages'); ap.add_argument('--dpi', type=int, default=400)
+    ap.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2)))
+    ap.add_argument('--cache', help='그림 OCR 캐시 폴더(문서별 하나, 재실행 시 재사용)')
+    ap.add_argument('--no-base', action='store_true', help='ocrmypdf 기본 OCR 생략')
+    ap.add_argument('--layers-on', action='store_true', help='편집 레이어를 켠 채로 저장')
+    ap.add_argument('--font')
+    a = ap.parse_args()
+    t0 = time.time()
+    font = a.font or find_font(); F = fitz.Font(fontfile=font)
+    tver = tess_version()
+    if a.cache: os.makedirs(a.cache, exist_ok=True)
+    print(f'pdf-ocr2 ({METHOD}) · {tver} · {LANG} · {a.dpi}dpi · 캐시 {a.cache or "안 씀"}', flush=True)
+    tmp = tempfile.mkdtemp(); base = a.input
+    if not a.no_base and shutil.which('ocrmypdf'):
+        base = os.path.join(tmp, 'base.pdf')
+        r = subprocess.run(['ocrmypdf', '--redo-ocr', '-l', LANG, '-O0', '-j', str(a.jobs), '--output-type', 'pdf', '-q',
+                            a.input, base], env=ENV)
+        if r.returncode != 0: print('ocrmypdf 실패 → 기본 OCR 없이 진행', file=sys.stderr); base = a.input
+    t1 = time.time(); print(f'기본 OCR {t1 - t0:.0f}초', flush=True)
+    opt = {'dpi': a.dpi, 'cache': a.cache, 'tver': tver}
+    doc = fitz.open(base); pages = parse_pages(a.pages, doc.page_count)
+    oc_cov = doc.add_ocg('그림 글자 덮개(편집 시 켬)', on=a.layers_on)
+    oc_txt = doc.add_ocg('그림 글자 편집용(편집 시 켬)', on=a.layers_on)
+    ns = ne = 0; tot = {'imgs': 0, 'cache': 0, 'passes': 0, 'osd': 0}
+    with Pool(a.jobs, initializer=init, initargs=(opt,)) as pool:
+        for k, (pno, search, edit, st) in enumerate(pool.imap(work, [(a.input, p) for p in pages]), 1):
+            for x in tot: tot[x] += st[x]
+            pg = doc[pno]
+            have = [(fitz.Rect(w[:4]), w[4]) for w in pg.get_text('words')]; seen = set()
+            for Rr, txt, bg, fg in edit:
+                R = fitz.Rect(Rr)
+                pg.draw_rect(R + (-0.6, -0.6, 0.6, 0.6), color=None, fill=bg, oc=oc_cov, overlay=True)
+                fs = R.height * 0.86; tw = F.text_length(txt, fontsize=fs)
+                if tw > R.width * 1.02: fs *= R.width / tw
+                pg.insert_text((R.x0, R.y1 - R.height * 0.16), txt, fontsize=fs, fontname='ocr', fontfile=font, color=fg, oc=oc_txt, overlay=True); ne += 1
+            for x0, y0, x1, y1, tx in search:
+                R = fitz.Rect(x0, y0, x1, y1); key = (tx, round(x0 / 4), round(y0 / 4))
+                if key in seen: continue
+                seen.add(key)
+                if any(tx in h and R.intersects(hr) and (R & hr).get_area() > 0.3 * R.get_area() for hr, h in have): continue
+                fs = max(R.height * 0.9, 2); tw = F.text_length(tx, fontsize=fs)
+                if tw > R.width: fs *= R.width / tw
+                pg.insert_text((R.x0, R.y1 - R.height * 0.15), tx, fontsize=fs, fontname='ocr', fontfile=font, render_mode=3, overlay=True)
+                have.append((R, tx)); ns += 1
+            print(f'[{k}/{len(pages)}] p.{pno + 1}  검색 {ns} · 편집 {ne}줄 · 그림 {tot["imgs"]}(캐시 {tot["cache"]}) · 패스 {tot["passes"]} · OSD {tot["osd"]}', flush=True)
+    doc.save(a.output, garbage=3, deflate=True)
+    shutil.rmtree(tmp, ignore_errors=True)
+    print(f'완료: {a.output}  (검색용 {ns}개, 편집용 {ne}줄, 그림 OCR {time.time() - t1:.0f}초, 전체 {time.time() - t0:.0f}초)')
+    print('통계', json.dumps(tot, ensure_ascii=False))
+
+
+if __name__ == '__main__': main()
