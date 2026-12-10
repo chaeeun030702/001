@@ -57,14 +57,12 @@ code,pre{font-family:Consolas,monospace;font-size:13px}pre{background:#111827;co
 </table>
 
 <h2>실행 방법</h2>
-<pre># 1) 시작 › "PowerShell" 우클릭 › 관리자 권한으로 실행
-cd $env:USERPROFILE\Downloads      # 스크립트를 받은 폴더
+<pre>1) c_drive_cleanup.zip 을 받아 압축을 풉니다 (예: 바탕화면\c_drive_cleanup)
+2) 1_diagnose.bat 더블클릭 → 관리자 권한 "예" → 진단만 (아무것도 지우지 않음)
+3) 2_clean.bat    더블클릭 → 관리자 권한 "예" → 항목마다 y 를 눌러야 정리
 
-# 2) 진단만 (아무것도 지우지 않음)
-powershell -ExecutionPolicy Bypass -File .\C드라이브_정리.ps1
-
-# 3) 정리 (항목마다 y 를 눌러야 실행)
-powershell -ExecutionPolicy Bypass -File .\C드라이브_정리.ps1 -Clean</pre>
+※ "Windows의 PC 보호" 창이 뜨면: 추가 정보 → 실행
+※ 폴더 크기 계산에 1~5분 걸립니다. "계산 중..." 이 보이면 기다리세요.</pre>
 
 <h2>초·중급자가 흔히 하는 실수 vs 전문가 방식</h2>
 <table>

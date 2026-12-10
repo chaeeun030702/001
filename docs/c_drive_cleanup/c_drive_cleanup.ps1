@@ -2,9 +2,9 @@
   C 드라이브 진단·정리 스크립트
   사용법 (관리자 PowerShell):
     1) 진단만 (아무것도 지우지 않음):
-       powershell -ExecutionPolicy Bypass -File .\C드라이브_정리.ps1
+       powershell -ExecutionPolicy Bypass -File .\c_drive_cleanup.ps1
     2) 정리 (항목마다 y/N 확인):
-       powershell -ExecutionPolicy Bypass -File .\C드라이브_정리.ps1 -Clean
+       powershell -ExecutionPolicy Bypass -File .\c_drive_cleanup.ps1 -Clean
 #>
 param([switch]$Clean)
 $ErrorActionPreference = 'SilentlyContinue'
@@ -43,7 +43,7 @@ $items = [ordered]@{
   'Edge 캐시'                           = "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default\Cache"
   'Outlook 오프라인 메일(OST)'           = "$env:LOCALAPPDATA\Microsoft\Outlook"
 }
-Write-Host '[1] 정리 후보 폴더 크기' -ForegroundColor Yellow
+Write-Host '[1] 정리 후보 폴더 크기 계산 중... (1~5분 걸릴 수 있습니다. 창을 닫지 마세요)' -ForegroundColor Yellow
 $items.GetEnumerator() | ForEach-Object { [pscustomobject]@{ 항목=$_.Key; GB=(SizeGB $_.Value) } } |
   Sort-Object GB -Descending | Format-Table -AutoSize
 
@@ -66,7 +66,7 @@ Get-ItemProperty $keys | Where-Object { $_.DisplayName -and $_.EstimatedSize } |
   Sort-Object EstimatedSize -Descending | Select-Object -First 15 DisplayName,
   @{n='GB';e={[math]::Round($_.EstimatedSize/1MB,2)}} | Format-Table -AutoSize
 
-Write-Host '[5] 사용자 폴더 · AppData\Local 큰 폴더 Top 15' -ForegroundColor Yellow
+Write-Host '[5] 사용자 폴더 · AppData\Local 큰 폴더 Top 15 계산 중... (몇 분 걸릴 수 있습니다)' -ForegroundColor Yellow
 @(Get-ChildItem $env:USERPROFILE -Directory -Force) + @(Get-ChildItem $env:LOCALAPPDATA -Directory -Force) |
   Where-Object { $_.FullName -ne "$env:USERPROFILE\AppData" } |
   ForEach-Object { [pscustomobject]@{ 폴더=$_.FullName; GB=(SizeGB $_.FullName) } } |
