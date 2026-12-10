@@ -12,11 +12,11 @@ import argparse, os, re, subprocess, sys, tempfile
 
 # ── 스타일 값 (라디오 에세이 기본값) ──
 STYLE = {
-    "tempo": 0.92,          # 말 속도 (1.0 = 원래 속도)
+    "tempo": 1.02,          # 말 속도 (1.0 = 원래 속도)
     "pitch": 0.96,          # 톤 (1.0 = 원래 높이, 낮을수록 차분)
-    "pause_comma": 0.35,    # 쉼표 쉼(초)
-    "pause_sentence": 0.7,  # 문장 사이 쉼(초)
-    "pause_paragraph": 1.4, # 문단 사이 쉼(초)
+    "pause_comma": 0.28,    # 쉼표 쉼(초)
+    "pause_sentence": 0.55, # 문장 사이 쉼(초)
+    "pause_paragraph": 1.1, # 문단 사이 쉼(초)
     "lead_in": 3.0,         # 음악만 먼저 나오는 시간(초)
     "tail": 3.0,            # 낭독 뒤 음악 여운(초)
     "bgm_db": -5,           # 배경음 크기
