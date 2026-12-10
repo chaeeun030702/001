@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C 드라이브 정리 가이드</title>
+<meta name="claude:search" content="Windows C 드라이브 용량 부족을 해결하는 정리 가이드. 사용량 막대, 항목별 예상 확보 용량과 위험도 표, PowerShell 스크립트 실행 방법, 흔한 실수와 전문가 방식 비교, 재발 방지 설정을 담은 한 페이지 보고서. 디스크 정리, 저장소 관리 체크리스트.">
+<style>
+:root{--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--blue:#2563eb;--ok:#059669;--warn:#d97706;--bad:#dc2626;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+main{max-width:960px;margin:0 auto;padding:28px 20px 60px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 10px;border-left:4px solid var(--blue);padding-left:10px}
+.sub{color:var(--mute);font-size:14px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}.kpi b{display:block;font-size:22px}.kpi span{font-size:12px;color:var(--mute)}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;display:flex}.bar i{display:block;height:100%}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f3f4f6;font-weight:600}
+.t{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}.s{background:var(--ok)}.m{background:var(--warn)}.x{background:var(--bad)}
+code,pre{font-family:Consolas,monospace;font-size:13px}pre{background:#111827;color:#e5e7eb;padding:12px;border-radius:8px;overflow:auto}
+.flow{display:flex;gap:8px;flex-wrap:wrap}.flow div{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px}.flow b{color:var(--blue)}
+@media print{body{background:#fff}main{padding:0}}
+</style></head><body><main>
+<h1>C 드라이브 정리 가이드</h1>
+<div class="sub">로컬 디스크 (C:) 141GB · 131GB 사용 · 9.70GB 남음 (2026-12-10 화면 기준)</div>
+
+<div class="kpis">
+<div class="kpi"><b>93%</b><span>사용률 (권장: 85% 이하)</span></div>
+<div class="kpi"><b>67.1GB</b><span>설치된 앱 — 최대 항목</span></div>
+<div class="kpi"><b>10~25GB</b><span>안전 정리로 확보 예상</span></div>
+<div class="kpi"><b>목표 ≥ 25GB</b><span>여유 공간</span></div>
+</div>
+<div class="bar" title="사용 내역">
+<i style="width:47.6%;background:#2563eb" title="앱 67.1"></i><i style="width:5.2%;background:#7c3aed" title="기타 7.35"></i>
+<i style="width:2.9%;background:#0891b2" title="메일 4.14"></i><i style="width:2.2%;background:#d97706" title="임시 3.07"></i>
+<i style="width:35%;background:#9ca3af" title="시스템·사용자 파일 등"></i></div>
+<div class="sub" style="margin-top:4px">■ 앱 67.1 ■ 기타 7.35 ■ 메일 4.14 ■ 임시 3.07 ■ 시스템·문서·숨은 파일 ~49 (GB)</div>
+
+<h2>진행 순서</h2>
+<div class="flow">
+<div><b>① 측정</b><br>스크립트 진단 모드 또는 WizTree로 실제 큰 덩어리 확인</div>
+<div><b>② 안전 정리</b><br>임시·캐시·업데이트 잔여물 (되돌릴 필요 없음)</div>
+<div><b>③ 판단 정리</b><br>앱 제거·이동, 메일 캐시, 최대 절전</div>
+<div><b>④ 재발 방지</b><br>저장소 센스 켜기, 새 앱·캐시 경로를 D:로</div>
+</div>
+
+<h2>추천 정리 항목</h2>
+<table>
+<tr><th>항목</th><th>예상 확보</th><th>위험</th><th>방법</th></tr>
+<tr><td>임시 파일 (%TEMP%, Windows\Temp)</td><td>~3GB</td><td><span class="t s">안전</span></td><td>스크립트 / 설정 › 저장소 › 임시 파일</td></tr>
+<tr><td>Windows 업데이트 캐시·배달 최적화</td><td>1~5GB</td><td><span class="t s">안전</span></td><td>스크립트 (관리자)</td></tr>
+<tr><td>구성요소 정리 (DISM StartComponentCleanup)</td><td>1~5GB</td><td><span class="t s">안전</span></td><td>스크립트 — WinSxS를 <u>직접 지우지 말 것</u></td></tr>
+<tr><td>휴지통·브라우저 캐시·크래시 덤프</td><td>0.5~3GB</td><td><span class="t s">안전</span></td><td>스크립트</td></tr>
+<tr><td>개발 캐시 (npm·pip·NuGet·Gradle·conda)</td><td>1~15GB</td><td><span class="t s">안전</span></td><td>스크립트 — 다음 빌드 때 다시 받음</td></tr>
+<tr><td>Windows.old</td><td>있으면 15~30GB</td><td><span class="t m">주의</span></td><td>이전 Windows 복귀 불가해짐</td></tr>
+<tr><td>최대 절전 hiberfil.sys</td><td>RAM의 ~40% (6~13GB)</td><td><span class="t m">주의</span></td><td><code>powercfg /h off</code> — 노트북 최대 절전·빠른 시작 꺼짐</td></tr>
+<tr><td>시스템 복원 지점</td><td>수 GB</td><td><span class="t m">주의</span></td><td>최대 5GB로 제한</td></tr>
+<tr><td>메일 4.14GB (Outlook OST)</td><td>2~3GB</td><td><span class="t m">주의</span></td><td>Outlook › 계정 설정 › “오프라인 유지 기간” 1년 이하로</td></tr>
+<tr><td><b>설치된 앱 67.1GB</b></td><td><b>최대</b></td><td><span class="t m">판단</span></td><td>안 쓰는 앱 제거, 게임·Adobe·VS·Docker 등은 D:로 재설치/이동</td></tr>
+<tr><td>WSL·Docker .vhdx</td><td>수~수십 GB</td><td><span class="t m">주의</span></td><td>안 쓰는 이미지 <code>docker system prune -a</code> 후 <code>wsl --shutdown</code> → <code>Optimize-VHD</code>로 압축</td></tr>
+<tr><td>pagefile.sys · WinSxS · Installer · AppData 통째</td><td>—</td><td><span class="t x">금지</span></td><td>삭제 시 부팅 실패·업데이트/제거 불가</td></tr>
+</table>
+
+<h2>실행 방법</h2>
+<pre>1) c_drive_cleanup.zip 을 받아 압축을 풉니다 (예: 바탕화면\c_drive_cleanup)
+2) 1_diagnose.bat 더블클릭 → 관리자 권한 "예" → 진단만 (아무것도 지우지 않음)
+3) 2_clean.bat    더블클릭 → 관리자 권한 "예" → 항목마다 y 를 눌러야 정리
+
+※ "Windows의 PC 보호" 창이 뜨면: 추가 정보 → 실행
+※ 폴더 크기 계산에 1~5분 걸립니다. "계산 중..." 이 보이면 기다리세요.</pre>
+
+<h2>초·중급자가 흔히 하는 실수 vs 전문가 방식</h2>
+<table>
+<tr><th>흔한 실수</th><th>전문가 방식</th></tr>
+<tr><td>눈에 띄는 폴더부터 지움</td><td>먼저 <b>측정</b>(WizTree·스크립트) → 큰 덩어리 3개만 처리. 80/20</td></tr>
+<tr><td>WinSxS·Installer·pagefile 수동 삭제</td><td>OS가 관리하는 것은 OS 도구로 (DISM, 디스크 정리, 저장소 센스)</td></tr>
+<tr><td>레지스트리 클리너·“PC 최적화” 앱 설치</td><td>기본 도구로 충분. 서드파티 클리너는 오히려 공간·위험 추가</td></tr>
+<tr><td>임시 파일만 지우고 끝</td><td>용량의 절반인 <b>앱 67GB</b>와 숨은 vhdx·hiberfil을 봄</td></tr>
+<tr><td>정리 후 다시 가득 참</td><td>재발 방지: 저장소 센스 켜기, 새 앱 저장 위치 D:, 캐시 경로 이동, 여유 15% 이상 유지</td></tr>
+</table>
+
+<h2>재발 방지 설정</h2>
+<table>
+<tr><th>설정</th><th>위치</th></tr>
+<tr><td>저장소 센스 켜기 (임시·휴지통 30일 자동 정리)</td><td>설정 › 시스템 › 저장소 › 저장소 센스</td></tr>
+<tr><td>새 앱·문서 저장 위치를 D:로</td><td>설정 › 시스템 › 저장소 › 고급 저장소 설정 › 새 콘텐츠가 저장되는 위치</td></tr>
+<tr><td>OneDrive 파일 주문형</td><td>OneDrive 설정 › 동기화 및 백업 › 파일 주문형</td></tr>
+<tr><td>Docker 디스크 이미지 위치를 D:로</td><td>Docker Desktop › Settings › Resources › Disk image location</td></tr>
+</table>
+</main></body></html>
