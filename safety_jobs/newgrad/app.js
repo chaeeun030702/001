@@ -18,6 +18,13 @@ if(window.claude&&claude.use){claude.use('db').then(function(db){if(!db)return;D
     snap.docChanges().forEach(function(c){if(c.type==='removed'){var u=(c.doc.data()||{}).url;ex=ex.filter(function(x){return x.u!==u})}});
     save();refresh()},function(){})})}
 var rows=[].slice.call(document.querySelectorAll('tr[data-url]')),del=document.getElementById('del'),msg=document.getElementById('selmsg');
+/* 마감 지난 공고: 페이지를 연 날짜 기준으로 목록·바로가기·달력·기업분석 카드에서 모두 지운다 */
+(function(){var t=new Date();t.setHours(0,0,0,0);
+  rows=rows.filter(function(r){var td=r.querySelector('td.dl[data-dl]'),m=td&&/^(\d{4})-(\d{2})-(\d{2})$/.exec(td.dataset.dl);
+    if(!m||new Date(+m[1],m[2]-1,+m[3])>=t)return true;
+    document.querySelectorAll('a[href="#'+r.id+'"]').forEach(function(a){var c=a.closest('table.quick tr')||a.closest('article.crc')||a;c.remove()});
+    r.remove();return false});
+  var u=document.querySelector('#urgent .cnt');if(u)u.textContent=document.querySelectorAll('#urgent table.quick tr').length+'건'})();
 function sel(){return rows.filter(function(r){return !r.hidden&&r.querySelector('.sel').checked})}
 function refresh(){
   rows.forEach(function(r){var gone=ex.some(function(x){return x.u===r.dataset.url});r.hidden=gone;if(gone){r.querySelector('.sel').checked=false}r.classList.toggle('on',r.querySelector('.sel').checked)});
