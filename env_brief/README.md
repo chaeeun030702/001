@@ -48,6 +48,7 @@
 - 게시 후 `git status`로 latest.html, archive, docs 사본이 커밋, 푸시됐는지 확인한다.
 
 ## 게시 정보
+- 메일(2026-12-17 사용자 요청, 매주): 브리핑을 게시한 뒤 A4 PDF(docs/환경_민자턴키_동향브리핑_YYYY-MM-DD.pdf)를 만들어 mjlee03@gsenc.com 으로 보낸다(Gmail, 제목 '[환경 민자, 턴키사업 동향 브리핑] YYYY.MM.DD'). 예약 작업에 Gmail 커넥터가 있어야 한다.
 - 아티팩트 URL: https://claude.ai/artifact/GgPwwNz1gvfUKNtPQqzMbZ (매주 같은 URL로 갱신)
 - 예약 작업: 「환경 민자, 턴키 동향 브리핑 (매주 목요일)」 매주 목 06:37 KST, 새 세션에서 실행, 완료 시 푸시 알림
 - 첫 게시: 2026-11-09 (10.30 사용자 원본 이후 첫 조사본)
