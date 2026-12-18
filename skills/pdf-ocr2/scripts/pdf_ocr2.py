@@ -131,7 +131,8 @@ def ocr_region(im, Z):
             if rot == 180: return W0 - (l + w), H0 - (t + h), W0 - l, H0 - t
             return l, t, l + w, t + h
         search = []; edit = []
-        for img, psm in [(g, 11), (g, 6), (ImageOps.invert(g), 11)]:
+        allp = {'11': (g, 11), '6': (g, 6), 'inv': (ImageOps.invert(g), 11)}
+        for img, psm in [allp[k] for k in OPT.get('passes', ['11', '6', 'inv'])]:
             ws = tess(img, psm, 50); st['passes'] += 1
             for l, t, w_, h, tx in [x[:5] for x in ws] + merge(ws):
                 tx = re.sub(r'[|_~`]', '', tx)
@@ -151,7 +152,8 @@ def ocr_region(im, Z):
 
 
 def cache_key(pix, dpi):
-    meta = f'{pix.w}x{pix.h}|dpi={dpi}|{METHOD}|{OPT["tver"]}|{LANG}'.encode()
+    meta = f'{pix.w}x{pix.h}|dpi={dpi}|{METHOD}|{OPT["tver"]}|{LANG}' + ('' if OPT.get('passes', ['11', '6', 'inv']) == ['11', '6', 'inv'] else '|passes=' + ','.join(OPT['passes']))
+    meta = meta.encode()   # 기본 3패스는 예전 캐시 열쇠와 같게 둔다
     return hashlib.sha1(pix.samples + meta).hexdigest()
 
 
@@ -204,12 +206,13 @@ def main():
     ap.add_argument('--no-base', action='store_true', help='ocrmypdf 기본 OCR 생략')
     ap.add_argument('--layers-on', action='store_true', help='편집 레이어를 켠 채로 저장')
     ap.add_argument('--font')
+    ap.add_argument('--passes', default='11,6,inv', help='그림 OCR 패스. 기본 11,6,inv(3회). 빠른 훑기는 --dpi 300 --passes 11,6')
     a = ap.parse_args()
     t0 = time.time()
     font = a.font or find_font(); F = fitz.Font(fontfile=font)
     tver = tess_version()
     if a.cache: os.makedirs(a.cache, exist_ok=True)
-    print(f'pdf-ocr2 ({METHOD}) · {tver} · {LANG} · {a.dpi}dpi · 캐시 {a.cache or "안 씀"}', flush=True)
+    print(f'pdf-ocr2 ({METHOD}) · {tver} · {LANG} · {a.dpi}dpi · 패스 {a.passes} · 캐시 {a.cache or "안 씀"}', flush=True)
     tmp = tempfile.mkdtemp(); base = a.input
     if not a.no_base and shutil.which('ocrmypdf'):
         base = os.path.join(tmp, 'base.pdf')
@@ -217,7 +220,9 @@ def main():
                             a.input, base], env=ENV)
         if r.returncode != 0: print('ocrmypdf 실패 → 기본 OCR 없이 진행', file=sys.stderr); base = a.input
     t1 = time.time(); print(f'기본 OCR {t1 - t0:.0f}초', flush=True)
-    opt = {'dpi': a.dpi, 'cache': a.cache, 'tver': tver}
+    passes = [x.strip() for x in a.passes.split(',') if x.strip()]
+    if not passes or any(x not in ('11', '6', 'inv') for x in passes): sys.exit('--passes 는 11, 6, inv 중에서 고릅니다 (예: 11,6)')
+    opt = {'dpi': a.dpi, 'cache': a.cache, 'tver': tver, 'passes': passes}
     doc = fitz.open(base); pages = parse_pages(a.pages, doc.page_count)
     oc_cov = doc.add_ocg('그림 글자 덮개(편집 시 켬)', on=a.layers_on)
     oc_txt = doc.add_ocg('그림 글자 편집용(편집 시 켬)', on=a.layers_on)

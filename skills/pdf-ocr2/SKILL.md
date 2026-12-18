@@ -59,8 +59,11 @@ python3 $S/pdf_ocr2.py 입력.pdf 출력.pdf --cache 문서명_ocrcache --pages 
 | `--no-base` | ocrmypdf 기본 OCR 생략 |
 | `--layers-on` | 편집 레이어를 켠 채로 저장 |
 | `--font 경로.ttf` | 편집층에 쓸 한글 TTF |
+| `--passes 11,6,inv` | 그림 OCR 패스(기본 3회). 큰 문서를 빨리 훑을 때만 `--dpi 300 --passes 11,6` |
 
-**1판 명령과 바뀐 점:** `--no-base`, `--dpi`, `--jobs`, `--layers-on`, `--font`는 1판과 같다. `--cache`만 새로 생겼다.
+**1판 명령과 바뀐 점:** `--no-base`, `--dpi`, `--jobs`, `--layers-on`, `--font`는 1판과 같다. `--cache`, `--passes`가 새로 생겼다.
+
+**빠른 훑기(300dpi 2회):** 2026-12-18 시험(정답 108낱말, 6쪽)에서 400dpi 3회보다 약 40% 빨랐고 찾은 낱말은 88 대 89로 1개 차이였다. 판정 근거로 쓰는 OCR본은 기본(400dpi 3회)을 유지하고, 빠른 훑기는 수백 쪽을 먼저 찾아볼 때만 쓴다. 수치는 `references/속도_벤치마크.md`.
 
 **캐시**
 - 캐시 열쇠는 그림 픽셀, 크기, dpi, 처리 방식 판번호(`full-v2`), Tesseract 버전, 언어로 만든다.
