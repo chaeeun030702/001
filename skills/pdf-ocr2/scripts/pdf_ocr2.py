@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """pdf-ocr2: PDF 그림 속 글자 OCR(검색층 + 편집 레이어, 기본 꺼짐) — 1판 품질 + 캐시판.
 
-사용: python3 pdf_ocr2.py 입력.pdf 출력.pdf [--cache 폴더] [--pages 1,5-7] [--jobs N] [--dpi 400]
-                         [--no-base] [--layers-on] [--font 경로.ttf]
+사용: python3 pdf_ocr2.py 입력.pdf 출력.pdf [--cache 폴더] [--pages 1,5-7] [--jobs N] [--dpi 300]
+                         [--passes g11,m6,l11,l6] [--fast] [--no-base] [--layers-on] [--font 경로.ttf]
 
 처리 방식은 1판(pdf_ocr.py)과 같은 품질 기준이다.
   기본 OCR: ocrmypdf --redo-ocr (전 쪽)
-  그림 OCR: 그림마다 400dpi로 psm11 · psm6 · 반전(psm11) 3패스, 글자 없는 그림도 거르지 않음
+  그림 OCR: 그림마다 300dpi로 4패스(full-v3), 글자 없는 그림도 거르지 않음
+            g11 흑백·대비(psm11) · m6 가장 어두운 색 채널(psm6) · l11/l6 주변 밝기 기준 흑백(psm11/psm6)
+            full-v2(400dpi 흑백 3패스)는 옅은 색 상자 안 글자, 색 막대 안 흰 글자, 그러데이션 바탕 글자를 많이 놓쳤다.
+            시험 PDF 2종(정답 152낱말)에서 118 → 144로 늘었다. 근거: references/속도_벤치마크.md
   회전 그림: 200px 넘는 그림은 모두 OSD로 방향 감지. 돌아간 그림은 바로 읽은 결과와 돌려 읽은 결과를 함께 씀
 
 1판 대비 추가한 것
@@ -24,7 +27,11 @@ from multiprocessing import Pool
 
 ENV = dict(os.environ, OMP_THREAD_LIMIT='1')
 LANG = 'kor+eng'
-METHOD = 'full-v2'          # 처리 방식이 바뀌면 이 값을 올린다 → 예전 캐시 자동 무효
+METHOD = 'full-v3'          # 처리 방식이 바뀌면 이 값을 올린다 → 예전 캐시 자동 무효
+PASSES_DEFAULT = ['g11', 'm6', 'l11', 'l6', 'w11']   # 정밀(기본). w11은 진한 색 영역이 있는 그림에서만 돈다
+PASSES_FAST = ['g11', 'l11']                  # 빠름(--fast)
+PASS_ALIAS = {'11': 'g11', '6': 'g6', 'inv': 'i11'}   # 예전 이름
+PASS_OK = {'g11', 'g6', 'i11', 'c11', 'c6', 'm11', 'm6', 'l11', 'l6', 'w11', 'w6'}
 OPT = {}
 
 
@@ -116,30 +123,71 @@ def edit_lines(ws, A, Z):
     return res
 
 
+def local_bin(gray, win):
+    """주변 밝기 기준 흑백: 둘레 win px 평균보다 12 이상 어두우면 글자. 옅은 색 상자·그러데이션 바탕에서 글자만 남긴다."""
+    from PIL import ImageFilter
+    a = np.asarray(gray, dtype=np.float32); m = np.asarray(gray.filter(ImageFilter.BoxBlur(win // 2)), dtype=np.float32)
+    return Image.fromarray(np.where(a < m - 12, 0, 255).astype(np.uint8))
+
+
+def light_text(rgb, Z):
+    """진한 색·어두운 영역 안의 밝은 글자(색 막대 안 흰 글자, 어두운 띠 안 글자)만 검게 그린 그림. 해당 없으면 None.
+    ① 진한 색 영역이 그림의 6% 미만이면 건너뜀(표·스캔·범례에서 헛글자를 만들지 않게)
+    ② 흰색에 가까운 픽셀 중 그림 가장자리의 바탕과 이어진 것은 지움
+    ③ 약 2.6pt보다 굵은 흰 덩어리(표의 흰 칸 등)는 열림 연산으로 뺌(1/3 크기에서 계산해 빠르게)"""
+    from PIL import ImageDraw, ImageFilter
+    A = np.asarray(rgb).astype(np.int16); mn = A.min(axis=2)
+    if (mn < 150).mean() < 0.06: return None
+    m = Image.fromarray(np.where(mn > 200, 255, 0).astype(np.uint8))
+    pad = Image.new('L', (m.width + 2, m.height + 2), 255); pad.paste(m, (1, 1))
+    ImageDraw.floodfill(pad, (0, 0), 128)
+    cand = Image.fromarray(np.where(np.asarray(pad)[1:-1, 1:-1] == 255, 255, 0).astype(np.uint8))
+    sm = cand.resize((max(1, cand.width // 3), max(1, cand.height // 3)), Image.BILINEAR).point(lambda v: 255 if v >= 128 else 0)
+    k = max(3, int(round(Z * 2.6 / 3)) | 1)
+    opened = sm.filter(ImageFilter.MinFilter(k)).filter(ImageFilter.MaxFilter(k)).resize(cand.size, Image.NEAREST)
+    keep = (np.asarray(cand) == 255) & (np.asarray(opened) == 0)
+    if keep.mean() < 0.0005: return None
+    return Image.fromarray(np.where(keep, 0, 255).astype(np.uint8))
+
+
 def ocr_region(im, Z):
-    """그림 한 장 OCR(3패스 + OSD). 좌표는 그림 픽셀 기준."""
-    g0 = ImageOps.autocontrast(im.convert('L')); A = np.asarray(im).astype(int)
+    """그림 한 장 OCR(전처리 여러 가지 × psm + OSD). 좌표는 그림 픽셀 기준.
+    전처리: g 흑백·대비 / i 그 반전 / c 원래 색 / m 가장 어두운 색 채널(옅은 색 바탕과 글자를 떼어 놓음) / l 주변 밝기 기준 흑백
+            w 진한 색 영역 안의 밝은 글자만(해당 그림에서만, 신뢰도 70 이상만 씀)"""
+    rgb = im.convert('RGB'); L = rgb.convert('L')
+    g0 = ImageOps.autocontrast(L); A = np.asarray(rgb).astype(int)
+    win = max(15, int(round(Z * 72 * 41 / 300)) | 1)   # 300dpi에서 41px(약 3.5mm)
     st = {'passes': 0, 'osd': 0}
     W0, H0 = g0.size
+    base = {'g': lambda: g0, 'i': lambda: ImageOps.invert(g0), 'c': lambda: rgb,
+            'm': lambda: ImageOps.autocontrast(Image.fromarray(np.asarray(rgb).min(axis=2).astype(np.uint8))), 'l': lambda: local_bin(L, win), 'w': lambda: light_text(rgb, Z)}
+    made = {}
+
+    def variant(k, rot):
+        if k not in made: made[k] = base[k]()
+        v = made[k]
+        if v is None: return None
+        return {90: v.rotate(-90, expand=True), 270: v.rotate(90, expand=True), 180: v.rotate(180, expand=True)}.get(rot, v)
 
     def run(rot):
-        g = {90: g0.rotate(-90, expand=True), 270: g0.rotate(90, expand=True), 180: g0.rotate(180, expand=True)}.get(rot, g0)
-
         def back(l, t, w, h):
             if rot == 90: return t, H0 - (l + w), t + h, H0 - l
             if rot == 270: return W0 - (t + h), l, W0 - t, l + w
             if rot == 180: return W0 - (l + w), H0 - (t + h), W0 - l, H0 - t
             return l, t, l + w, t + h
         search = []; edit = []
-        allp = {'11': (g, 11), '6': (g, 6), 'inv': (ImageOps.invert(g), 11)}
-        for img, psm in [allp[k] for k in OPT.get('passes', ['11', '6', 'inv'])]:
-            ws = tess(img, psm, 50); st['passes'] += 1
+        for key in OPT.get('passes', PASSES_DEFAULT):
+            img, psm = variant(key[0], rot), int(key[1:])
+            if img is None: continue   # w: 진한 색 영역이 없는 그림
+            ws = tess(img, psm, 70 if key[0] == 'w' else 50); st['passes'] += 1
             for l, t, w_, h, tx in [x[:5] for x in ws] + merge(ws):
                 tx = re.sub(r'[|_~`]', '', tx)
                 if not re.search(r'[가-힣A-Za-z0-9]', tx): continue
                 search.append((*back(l, t, w_, h), tx))
-            if psm == 11 and img is g and not rot:
+            if key == 'g11' and not rot:   # 편집 레이어 글줄은 흑백·대비 psm11 결과로 만든다(배경색·글자색은 원래 색에서 뽑음)
                 edit = edit_lines(ws, A, Z)
+        if not edit and not rot and OPT.get('passes', PASSES_DEFAULT) and 'g11' not in OPT.get('passes', PASSES_DEFAULT):
+            edit = edit_lines(tess(g0, 11, 50), A, Z); st['passes'] += 1
         return search, edit
 
     search, edit = run(0)
@@ -152,8 +200,7 @@ def ocr_region(im, Z):
 
 
 def cache_key(pix, dpi):
-    meta = f'{pix.w}x{pix.h}|dpi={dpi}|{METHOD}|{OPT["tver"]}|{LANG}' + ('' if OPT.get('passes', ['11', '6', 'inv']) == ['11', '6', 'inv'] else '|passes=' + ','.join(OPT['passes']))
-    meta = meta.encode()   # 기본 3패스는 예전 캐시 열쇠와 같게 둔다
+    meta = f'{pix.w}x{pix.h}|dpi={dpi}|{METHOD}|{OPT["tver"]}|{LANG}|passes={",".join(OPT.get("passes", PASSES_DEFAULT))}'.encode()
     return hashlib.sha1(pix.samples + meta).hexdigest()
 
 
@@ -200,19 +247,22 @@ def parse_pages(s, n):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('input'); ap.add_argument('output')
-    ap.add_argument('--pages'); ap.add_argument('--dpi', type=int, default=400)
+    ap.add_argument('--pages'); ap.add_argument('--dpi', type=int, default=300)
     ap.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2)))
     ap.add_argument('--cache', help='그림 OCR 캐시 폴더(문서별 하나, 재실행 시 재사용)')
     ap.add_argument('--no-base', action='store_true', help='ocrmypdf 기본 OCR 생략')
     ap.add_argument('--layers-on', action='store_true', help='편집 레이어를 켠 채로 저장')
     ap.add_argument('--font')
-    ap.add_argument('--passes', default='11,6,inv', help='그림 OCR 패스. 기본 11,6,inv(3회). 빠른 훑기는 --dpi 300 --passes 11,6')
+    ap.add_argument('--passes', help='그림 OCR 패스(쉼표 구분). 기본 g11,m6,l11,l6. 고를 수 있는 것: g·i·c·m·l + 11·6 (예: g11,l11)')
+    ap.add_argument('--fast', action='store_true', help='빠름: g11,l11 두 패스 (큰 문서를 먼저 훑을 때)')
     a = ap.parse_args()
+    passes = [PASS_ALIAS.get(x.strip(), x.strip()) for x in a.passes.split(',') if x.strip()] if a.passes else (PASSES_FAST if a.fast else PASSES_DEFAULT)
+    if not passes or any(x not in PASS_OK for x in passes): sys.exit('--passes 는 g11, g6, i11, c11, c6, m11, m6, l11, l6 중에서 고릅니다 (예: g11,l11)')
     t0 = time.time()
     font = a.font or find_font(); F = fitz.Font(fontfile=font)
     tver = tess_version()
     if a.cache: os.makedirs(a.cache, exist_ok=True)
-    print(f'pdf-ocr2 ({METHOD}) · {tver} · {LANG} · {a.dpi}dpi · 패스 {a.passes} · 캐시 {a.cache or "안 씀"}', flush=True)
+    print(f'pdf-ocr2 ({METHOD}) · {tver} · {LANG} · {a.dpi}dpi · 패스 {",".join(passes)} · 캐시 {a.cache or "안 씀"}', flush=True)
     tmp = tempfile.mkdtemp(); base = a.input
     if not a.no_base and shutil.which('ocrmypdf'):
         base = os.path.join(tmp, 'base.pdf')
@@ -220,8 +270,6 @@ def main():
                             a.input, base], env=ENV)
         if r.returncode != 0: print('ocrmypdf 실패 → 기본 OCR 없이 진행', file=sys.stderr); base = a.input
     t1 = time.time(); print(f'기본 OCR {t1 - t0:.0f}초', flush=True)
-    passes = [x.strip() for x in a.passes.split(',') if x.strip()]
-    if not passes or any(x not in ('11', '6', 'inv') for x in passes): sys.exit('--passes 는 11, 6, inv 중에서 고릅니다 (예: 11,6)')
     opt = {'dpi': a.dpi, 'cache': a.cache, 'tver': tver, 'passes': passes}
     doc = fitz.open(base); pages = parse_pages(a.pages, doc.page_count)
     oc_cov = doc.add_ocg('그림 글자 덮개(편집 시 켬)', on=a.layers_on)
