@@ -104,13 +104,14 @@ h1{font-size:28px;font-weight:700;margin:0;text-wrap:balance}
 <script>
 /* 작업 데이터 — 에이전트를 맡길 때마다 이 블록만 고친다 (progress: 0~100) */
 var JOB={
-  updated:"2026-12-20 20:05",updatedISO:"2026-12-20T20:05:00+09:00",
-  main:{name:"메인 에이전트",task:"12/20 안전관리자 신입 채용 브리핑 (매일 20시 예약) · 완료",note:"브리핑 20건 · 신규 1 (발카코리아) · 3일 내 마감 2 · 메일 발송 · 수집기 12/16 이후 멈춤"},
+  updated:"2026-12-20 20:40",updatedISO:"2026-12-20T20:40:00+09:00",
+  main:{name:"메인 에이전트",task:"12/20 추가 검색 (사용자 요청: 빠진 공고 더 찾기 · 삼성물산 포함) · 완료",note:"ChatGPT 6회 + 사람인 키워드 9개 · 신규 1건(한국해양수산개발원) 추가 · 브리핑 21건"},
   subs:[
-   {name:"제외 확정 반영",order:"ArtifactData excluded → user_excluded.json",status:"done",progress:100,task:"제외 확정 목록",result:"65건 · 변동 없음"},
-   {name:"신규 검색",order:"ChatGPT · 수집기 대조",status:"done",progress:100,task:"ChatGPT 2건 · 수집기 새 수집 없음",result:"신규 1건(발카코리아) · 제외 1건"},
-   {name:"마감 삭제·매칭·빌드",order:"prune.py · match.py · build.py · mail.py",status:"done",progress:100,task:"매칭 50건",result:"마감 삭제 0건 · 브리핑 20건"},
-   {name:"게시·메일·푸시",order:"Artifact · Gmail · git",status:"done",progress:100,task:"",result:"브리핑 v84 · 메일 발송 · 푸시"}
+   {name:"ChatGPT 대기업·외국계",order:"gpt-5-search-api",status:"done",progress:100,task:"제조·IT·유통·외국계",result:"6건 확인 · 신규 0 (기제외·대상 밖)"},
+   {name:"ChatGPT 건설·설계",order:"gpt-5-search-api",status:"done",progress:100,task:"시평 50위 정규직·설계사",result:"4건 확인 · 신규 0 (마감·품질·전문건설)"},
+   {name:"ChatGPT 공공·협회·대학",order:"gpt-5-search-api",status:"done",progress:100,task:"알리오·대학·협회",result:"8건 확인 · 신규 1 (한국해양수산개발원)"},
+   {name:"삼성물산·삼성 계열",order:"ChatGPT + 사람인",status:"done",progress:100,task:"삼성물산·E&A·전기 등",result:"18건 확인 · 신규 0 (경력 2~3년↑·협력사·기제외)"},
+   {name:"사람인 키워드",order:"find_jobs.py",status:"done",progress:100,task:"안전관리자 신입 등 6개",result:"22건 확인 · 신규 0 (대행·컨설팅·전기안전·대상 밖)"}
   ]
 };
 
