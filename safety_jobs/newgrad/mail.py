@@ -62,7 +62,7 @@ def build(today):
             return f'<table style="border-collapse:collapse;width:100%;font-size:13px">{tr}</table>'
         b = lambda k: [p for p in live if (M.get(p['url']) or {}).get('bucket') == k]
         msec = (f'<h3 style="margin:16px 0 4px;color:#15B874">매칭 · 지금 지원 가능 {len(b("now"))}건</h3>' + mt(sorted(b('now'), key=lambda p: -M[p['url']]['now']), 'now')
-                + f'<h3 style="margin:16px 0 4px;color:#0F6FFF">매칭 · 산업안전기사 취득 후 {len(b("cert"))}건 (취득 후 매칭도)</h3>' + mt(sorted(b('cert'), key=lambda p: -M[p['url']]['aft']), 'aft'))
+                + (f'<h3 style="margin:16px 0 4px;color:#0F6FFF">매칭 · 산업안전기사 취득 후 {len(b("cert"))}건 (취득 후 매칭도)</h3>' + mt(sorted(b('cert'), key=lambda p: -M[p['url']]['aft']), 'aft') if b('cert') else ''))
     names = [('big', '대기업·그룹 계열사'), ('foreign', '외국계'), ('con', '종합건설'), ('pub', '공공기관·협회'), ('etc', '상장사·중견')]
     key = lambda p: (0 if p['deadline'][:4].isdigit() else 1, p['deadline'])
     groups = ''.join(f'<h3 style="margin:18px 0 4px">{n} {cnt[g]}건</h3>' + table(sorted([p for p in live if p['group'] == g], key=key), today, 'all', new) for g, n in names)

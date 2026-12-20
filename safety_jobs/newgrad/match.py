@@ -9,6 +9,11 @@ import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRIV = os.path.join(HERE, 'private')
+# 보유 자격 (공개 저장소에 올리지 않도록 private/profile.json에 둔다)
+# 예: {"cert": "산업안전기사", "cert_date": "2026-12-18"} → 자격 필수 공고(gate cert·maybe)를 지금 지원 가능으로 보고 취득 후 점수를 쓴다
+_pp = os.path.join(PRIV, 'profile.json')
+PROFILE = json.load(open(_pp)) if os.path.exists(_pp) else {}
+HAS_CERT = bool(PROFILE.get('cert'))
 sys.path.insert(0, HERE)
 import match_auto as auto  # noqa: E402
 
@@ -47,6 +52,11 @@ def bucket(gate):
     return 'now' if gate == 'none' else 'cert' if gate in ('cert', 'maybe') else 'careful'
 
 
+def held(gate):
+    """자격을 취득했으면 자격 문턱(cert·maybe)은 통과한 것으로 본다."""
+    return 'none' if HAS_CERT and gate in ('cert', 'maybe') else gate
+
+
 def main():
     posts = json.load(open(os.path.join(HERE, 'postings.json')))['postings']
     J = json.load(open(os.path.join(PRIV, 'scores.json')))
@@ -59,8 +69,8 @@ def main():
         if s is not None:
             req = [tuple(x) for x in s.get('req', [])]
             pref = [tuple(x) for x in s.get('pref', [])]
-            gate = s.get('gate', 'none')
-            now, aft = score(req, pref, s.get('career', 1.0), ind), score(req, pref, s.get('career', 1.0), ind, True)
+            gate = held(s.get('gate', 'none'))
+            now, aft = score(req, pref, s.get('career', 1.0), ind, HAS_CERT), score(req, pref, s.get('career', 1.0), ind, True)
             out[u] = dict(kind='직접 채점', gate=gate, bucket=bucket(gate), now=now, aft=aft, judgment=judgment(gate, now),
                           req=req, pref=pref, up=s.get('up', ''), gap=s.get('gap', ''), todo=s.get('todo', ''))
             continue
@@ -79,12 +89,13 @@ def main():
         if a['thin']:
             out[u] = dict(kind='근거 부족', bucket='thin', reason='자동 채점: 요건 미기재')
             continue
-        now, aft = score(a['req'], a['pref'], 0.0 if a['gate'] == 'exp' else 1.0, ind), score(a['req'], a['pref'], 0.0 if a['gate'] == 'exp' else 1.0, ind, True)
-        out[u] = dict(kind='자동 채점', gate=a['gate'], bucket=bucket(a['gate']), now=now, aft=aft, judgment=judgment(a['gate'], now),
+        g = held(a['gate'])
+        now, aft = score(a['req'], a['pref'], 0.0 if a['gate'] == 'exp' else 1.0, ind, HAS_CERT), score(a['req'], a['pref'], 0.0 if a['gate'] == 'exp' else 1.0, ind, True)
+        out[u] = dict(kind='자동 채점', gate=g, bucket=bucket(g), now=now, aft=aft, judgment=judgment(g, now),
                       req=a['req'], pref=a['pref'], up='', gap='', todo='', brief=a.get('brief', False))
     json.dump(out, open(os.path.join(PRIV, 'match.json'), 'w'), ensure_ascii=False, indent=1)
     from collections import Counter
-    print('match', len(out), Counter(v['bucket'] for v in out.values()))
+    print('match', len(out), Counter(v['bucket'] for v in out.values()), '· 보유 자격:', PROFILE.get('cert') or '없음')
 
 
 if __name__ == '__main__':

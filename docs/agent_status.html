@@ -104,14 +104,12 @@ h1{font-size:28px;font-weight:700;margin:0;text-wrap:balance}
 <script>
 /* 작업 데이터 — 에이전트를 맡길 때마다 이 블록만 고친다 (progress: 0~100) */
 var JOB={
-  updated:"2026-12-20 20:40",updatedISO:"2026-12-20T20:40:00+09:00",
-  main:{name:"메인 에이전트",task:"12/20 추가 검색 (사용자 요청: 빠진 공고 더 찾기 · 삼성물산 포함) · 완료",note:"ChatGPT 6회 + 사람인 키워드 9개 · 신규 1건(한국해양수산개발원) 추가 · 브리핑 21건"},
+  updated:"2026-12-20 21:05",updatedISO:"2026-12-20T21:05:00+09:00",
+  main:{name:"메인 에이전트",task:"삼성물산 공고 다시 표시 · 산업안전기사 합격 반영 · 완료",note:"삼성물산 열린 안전 공고 6건 추가(옛 마감 3건 삭제) · 매칭: 자격 필수 공고를 지금 지원 가능으로 · 브리핑 26건"},
   subs:[
-   {name:"ChatGPT 대기업·외국계",order:"gpt-5-search-api",status:"done",progress:100,task:"제조·IT·유통·외국계",result:"6건 확인 · 신규 0 (기제외·대상 밖)"},
-   {name:"ChatGPT 건설·설계",order:"gpt-5-search-api",status:"done",progress:100,task:"시평 50위 정규직·설계사",result:"4건 확인 · 신규 0 (마감·품질·전문건설)"},
-   {name:"ChatGPT 공공·협회·대학",order:"gpt-5-search-api",status:"done",progress:100,task:"알리오·대학·협회",result:"8건 확인 · 신규 1 (한국해양수산개발원)"},
-   {name:"삼성물산·삼성 계열",order:"ChatGPT + 사람인",status:"done",progress:100,task:"삼성물산·E&A·전기 등",result:"18건 확인 · 신규 0 (경력 2~3년↑·협력사·기제외)"},
-   {name:"사람인 키워드",order:"find_jobs.py",status:"done",progress:100,task:"안전관리자 신입 등 6개",result:"22건 확인 · 신규 0 (대행·컨설팅·전기안전·대상 밖)"}
+   {name:"삼성물산 공고 확인",order:"사람인 삼성물산 검색 · 원문",status:"done",progress:100,task:"열린 공고 21건 중 안전 직무 선별",result:"안전 6건 추가 · 옛 공고 3건 마감 확인 후 삭제"},
+   {name:"자격 반영 매칭",order:"match.py (private/profile.json)",status:"done",progress:100,task:"산업안전기사 보유로 재채점",result:"지금 지원 가능 13 → 16건(브리핑 기준) · 취득 후 0건"},
+   {name:"브리핑 갱신",order:"build.py · mail.py · 게시",status:"done",progress:100,task:"",result:"브리핑 26건 · 신규 8"}
   ]
 };
 

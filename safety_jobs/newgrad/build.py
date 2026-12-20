@@ -264,11 +264,11 @@ def build(today, M=None, CR=None, out=None):
         mcert = sorted(mb('cert'), key=lambda p: -M[p['url']]['aft'])
         ncare, nthin = len(mb('careful')), len(mb('thin'))
         cards = cr_cards(CR, live, rid)
-        tiles[3:3] = [('지금 지원 가능', len(mnow), 'k-ok', '#mnow'), ('기사 취득 후', len(mcert), '', '#mcert')]
-        msec = (f'<div class="viz"><section class="card" id="mnow"><div class="sh"><h2>매칭 · 지금 지원 가능</h2><span class="cnt">{len(mnow)}건 · 자격 없이 지원 가능, 매칭도 순</span></div>'
+        tiles[3:3] = [('지금 지원 가능', len(mnow), 'k-ok', '#mnow')] + ([('기사 취득 후', len(mcert), '', '#mcert')] if mcert else [])
+        msec = (f'<div class="viz"><section class="card" id="mnow"><div class="sh"><h2>매칭 · 지금 지원 가능</h2><span class="cnt">{len(mnow)}건 · 지금 자격으로 지원 가능, 매칭도 순</span></div>'
                 f'{mquick(mnow, M, rid, "now", "해당 공고가 없습니다.")}</section>'
-                f'<section class="card" id="mcert"><div class="sh"><h2>매칭 · 산업안전기사 취득 후</h2><span class="cnt">{len(mcert)}건 · 취득 후 매칭도 순</span></div>'
-                f'{mquick(mcert, M, rid, "aft", "해당 공고가 없습니다.")}</section></div>'
+                + (f'<section class="card" id="mcert"><div class="sh"><h2>매칭 · 산업안전기사 취득 후</h2><span class="cnt">{len(mcert)}건 · 취득 후 매칭도 순</span></div>'
+                   f'{mquick(mcert, M, rid, "aft", "해당 공고가 없습니다.")}</section>' if mcert else '') + '</div>'
                 f'<p class="foot" style="margin:-6px 4px 0">매칭도는 매칭 브리핑 채점 방식(필수 40 · 우대 20 · 경력 20 · 기업 10, 지역 제외)입니다. 신중 검토 {ncare}건 · 근거 부족 {nthin}건은 각 행의 "매칭" 칸에 이유가 있습니다. 행의 <b>매칭 근거</b>를 열면 요건별 충족 여부·맞는 점·부족한 점이 보입니다.</p>'
                 + (f'<section class="card" id="research"><div class="sh"><h2>기업분석</h2><span class="cnt">매칭 브리핑 기업분석 카드 중 이 목록에 있는 공고</span></div><div class="crs">{cards}</div></section>' if cards else ''))
     kp = ''.join(f'<a class="kpi {c}" href="{h}"><span class="kl">{l}</span><span class="kv"{" id=kv-total" if l == "전체 공고" else ""}>{v}</span><span class="go">목록으로 ↓</span></a>'

@@ -23,6 +23,9 @@
 - 유지(11/22 사용자 결정): 계약직 공고는 자동으로 빼지 않고 그대로 둔다(주황 표시). 빼고 싶은 공고는 사용자가 브리핑에서 직접 제외 확정한다.
 - 표시: 파란 글씨 = 오늘 새로 찾은 공고 · 빨간 접수기한 = 3일 이내 · 주황 = 계약직(괄호로 정규직 전환 가능)
 
+## 삼성물산 공고 (12/20 사용자 요청)
+- 삼성물산(건설·리조트 등) 안전관리 공고는 예전에 제외했거나 제외 확정했더라도, 경력 요건이 있어도, 지금 접수 중이면 다시 올린다(`keep_exp: true`, `samsung: true`). 매일 사람인에서 "삼성물산"으로 검색해 열린 안전 공고를 확인하고, 마감되면 지운다. 보건관리자·사무·파견·시공 직무는 제외.
+
 ## 실행 순서
 1. **작업현황**: `docs/agent_status.html`의 `JOB`를 이번 실행으로 바꿔 https://claude.ai/artifact/89otDQXoXzXKDG8U1kpkd7 에 게시하고 연다 (CLAUDE.md 규칙).
 2. **제외 확정 반영**: `ArtifactData` `list`(url https://claude.ai/artifact/6o7keJV5TZ5rTWA77iKfpw, collection `excluded`)로 사용자가 제외 확정한 공고를 읽어 `user_excluded.json`(`{"items":[{"url","company","title","at"}]}`)에 그대로 저장한다. 되돌리기한 공고는 db에서 지워지므로 목록을 통째로 덮어쓴다.
