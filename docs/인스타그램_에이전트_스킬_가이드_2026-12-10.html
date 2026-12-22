@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인스타그램 에이전트 스킬 가이드</title>
+<meta name="claude:search" content="인스타그램 계정 운영용 Claude 스킬 13종의 기능과 활용법을 정리한 한국어 안내서. 릴스 대본, 캡션, 캐러셀, 스토리, 프로필 점수, 댓글·DM, AI 티 제거 스킬을 언제 어떻게 쓰는지, 설치 방법과 주간 루틴, 계정 연결 방법을 표와 흐름도로 보여 준다. 크리에이터 제작 노트처럼 생긴 문서.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 실무자용 제작 노트. 짧고 단정하게, 결론 먼저.
+   IDEA: 촬영 현장의 콜시트(call sheet) — 아이디어가 게시 직전까지 거치는 공정표.
+   PICTURE: 아이디어 → 리서치 → 대본 → 캡션 → 휴머나이저 → 사람이 게시, 6칸 공정 흐름도.
+   COLOUR/TYPE: 블러시 바탕, 잉크 검정, 코랄 레드 강조, 앰버 보조. IBM Plex Sans KR 제목 + Noto Sans KR 본문.
+   LAYOUT: 첫 화면 제목+흐름도, 그 아래 섹션 링크, 표 중심 본문. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff4ef,#17121a);--panel:light-dark(#ffffff,#221a25);--ink:light-dark(#1b1420,#f5ece9);
+--mute:light-dark(#6b5d66,#b9a9b2);--line:light-dark(#ecd9d1,#3a2d3c);--acc:light-dark(#d42a52,#ff6b86);
+--sup:light-dark(#e58a00,#ffb340);--hero:light-dark(#ffe1d6,#2a1a26);--code:light-dark(#2a1f2b,#0f0b10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}h3{font-size:18px}
+p{margin:.4em 0 1em;max-width:70ch}a{color:var(--acc)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--hero)}.lede{font-size:18px;color:var(--mute);max-width:62ch}
+.fig{position:relative;min-height:180px;margin-top:28px}@media(max-width:619px){.fig{min-height:310px}}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.nav{position:relative;background:var(--panel);border-block:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+.nav a{flex:none;padding:8px 14px;border-radius:99px;text-decoration:none;color:var(--ink);font-size:14px;min-height:40px;display:flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{background:var(--hero);outline:2px solid var(--acc)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.sub{color:var(--mute);margin-bottom:20px}
+table{width:100%;border-collapse:collapse;background:var(--panel);font-size:15px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500;background:var(--panel)}
+td.cmd{white-space:nowrap;font-weight:700;color:var(--acc)}
+.grp td{background:var(--hero);font-weight:700;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card p{font-size:15px;color:var(--mute);margin:.3em 0 .8em}
+pre{overflow-x:auto;background:var(--code);color:#f5ece9;border-radius:8px;padding:12px 14px;margin:0;font:13.5px/1.55 ui-monospace,Menlo,monospace}
+.cb{position:relative}.copy{position:absolute;top:6px;right:6px;font:13px "Noto Sans KR";padding:6px 10px;min-height:32px;border-radius:6px;border:0;background:#ffffff22;color:#fff;cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--sup)}
+.week{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.week li{display:grid;grid-template-columns:4.5em 1fr;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.week li:last-child{border:0}.day{font:700 26px/1 "IBM Plex Sans KR";color:var(--acc)}
+.week b{display:block}.week span{color:var(--mute);font-size:15px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;padding:8px 0 8px 40px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.warn{border-left:4px solid var(--sup);background:var(--panel);padding:14px 18px;border-radius:0 10px 10px 0;margin:10px 0}
+.warn b{color:var(--ink)}
+.small{font-size:13px;color:var(--mute)}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:var(--hero);padding:1px 5px;border-radius:4px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+@media(prefers-reduced-motion:no-preference){.flow-dot{animation:mv 6s linear infinite}@keyframes mv{from{offset-distance:0%}to{offset-distance:100%}}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr.grp{display:block}.stack tr.grp td{padding:6px 8px}.stack tr.grp td::before{display:none}.week li{grid-template-columns:3.5em 1fr}}
+@media print{.nav,.copy{display:none}.band{padding:16px 0}body{background:#fff}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header class="band hero"><div class="wrap">
+  <h1>인스타그램 에이전트 스킬 가이드</h1>
+  <p class="lede">13개 스킬이 아이디어를 게시 직전 원고까지 만들어 줍니다. <b>게시는 하지 않습니다.</b> 마지막 버튼은 항상 사람이 누릅니다.</p>
+  <div class="fig" id="flow" role="img" aria-label="작업 흐름: 아이디어, 리서치, 대본, 캡션, 휴머나이저, 사람이 게시"><svg></svg></div>
+</div></header>
+
+<nav class="nav" aria-label="섹션"><div class="scroll">
+  <a href="#skills">13개 스킬</a><a href="#tools">실행 도구 5개</a><a href="#week">주간 루틴</a>
+  <a href="#prompts">요청 예시</a><a href="#install">설치</a><a href="#connect">계정 연결</a><a href="#limits">주의점</a>
+</div></nav>
+
+<main>
+<section class="band" id="skills"><div class="wrap">
+  <h2>13개 스킬 한눈에 보기</h2>
+  <p class="sub">무엇을 넣으면 무엇이 나오는지 정리했습니다. 명령어를 쓰지 않고 "릴스 대본 써줘"처럼 말해도 맞는 스킬이 골라집니다.</p>
+  <table class="stack">
+    <thead><tr><th>스킬</th><th>하는 일</th><th>넣을 것</th><th>받는 것</th></tr></thead>
+    <tbody id="skillRows"></tbody>
+  </table>
+</div></section>
+
+<section class="band" id="tools" style="background:var(--hero)"><div class="wrap">
+  <h2>실제로 돌아가는 도구 5개</h2>
+  <p class="sub">글 지침과 별도로 Python 스크립트가 들어 있습니다. 표준 라이브러리만 쓰고 네트워크를 쓰지 않으며, 내 컴퓨터 안에서 내 글만 검사합니다. 실행하려면 Claude Code 또는 코드 실행 환경이 필요합니다.</p>
+  <div class="grid" id="toolCards"></div>
+</div></section>
+
+<section class="band" id="week"><div class="wrap">
+  <h2>추천 주간 루틴</h2>
+  <p class="sub">하루 30분 안팎으로 계정을 굴리는 예시입니다. 요일은 바꿔도 되고 순서만 지키면 됩니다.</p>
+  <ol class="week" id="weekList"></ol>
+</div></section>
+
+<section class="band" id="prompts" style="background:var(--hero)"><div class="wrap">
+  <h2>이렇게 요청하세요</h2>
+  <p class="sub">구체적인 재료를 같이 주면 결과가 확 좋아집니다. 숫자·사례가 없으면 스킬이 지어내지 않고 <code>{{your number}}</code> 자리 표시로 돌려줍니다.</p>
+  <div class="grid" id="promptCards"></div>
+</div></section>
+
+<section class="band" id="install"><div class="wrap">
+  <h2>설치 방법</h2>
+  <table class="stack">
+    <thead><tr><th>방법</th><th>파일</th><th>올리는 곳</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td><b>플러그인 (권장)</b></td><td><code>instagram-agent-plugin.zip</code></td><td>claude.ai 플러그인 업로드</td><td>13개가 각각 독립 스킬로 등록</td></tr>
+      <tr><td><b>단일 스킬</b></td><td><code>instagram-agent.zip</code></td><td>설정 → 기능 → 스킬 → 업로드</td><td>스킬 하나에 13개가 묶여 등록</td></tr>
+      <tr><td><b>지침만</b></td><td><code>instagram-agent-md.zip</code></td><td>스킬 업로드</td><td>스크립트 없이 글 지침만</td></tr>
+      <tr><td><b>Claude Code</b></td><td>원본 저장소</td><td><code>~/.claude/skills/</code></td><td>터미널에서 스크립트까지 사용</td></tr>
+    </tbody>
+  </table>
+  <h3 style="margin:28px 0 8px">처음 10분: 말투 파일 만들기</h3>
+  <p>모든 스킬이 <code>~/.claude/instagram/voice.md</code>를 먼저 읽습니다. 비워 두면 결과가 누구나 쓸 법한 글이 됩니다. 릴스는 직접 말로 하는 포맷이라 다른 채널보다 말투가 중요합니다.</p>
+  <ol class="steps">
+    <li>내 릴스 대본이나 캡션 3개를 Claude에 붙여 넣습니다.</li>
+    <li>"이걸로 내 voice.md 만들어줘"라고 요청합니다.</li>
+    <li>자주 쓰는 표현, 절대 안 쓰는 표현, 타깃 독자를 한 줄씩 직접 고칩니다.</li>
+  </ol>
+</div></section>
+
+<section class="band" id="connect" style="background:var(--hero)"><div class="wrap">
+  <h2>인스타 계정 연결 (선택)</h2>
+  <p class="sub">스킬은 계정 연결 없이 동작합니다. 계정 연결은 DM·댓글을 직접 읽어 오거나 성과를 불러오고 싶을 때만 필요합니다. Claude에는 인스타그램 공식 연결 기능이 없어 외부 업체 도구를 씁니다.</p>
+  <ol class="steps">
+    <li>인스타그램 앱 → 설정 → <b>계정 유형 및 도구</b> → <b>프로페셔널 계정</b>으로 전환합니다. 개인 계정은 API로 데이터를 받을 수 없습니다.</li>
+    <li>claude.ai → <b>설정 → 커넥터</b>에서 <b>Windsor.ai for Social Media</b> 또는 <b>Metricool</b>을 검색해 연결합니다. DM·댓글이 목적이면 <b>instagram</b> 플러그인을 씁니다.</li>
+    <li>그 서비스 안에서 Instagram을 연결하고 Meta 승인 화면에서 권한을 허용합니다.</li>
+    <li>대화창 도구 메뉴에서 커넥터가 켜져 있는지 확인합니다.</li>
+  </ol>
+  <div class="warn"><b>권장 구성:</b> 이 스킬로 글을 쓰고, 커넥터는 성과를 읽어 오는 데만 씁니다. 잘못 나간 DM·댓글은 되돌릴 수 없으니 게시와 전송은 사람이 합니다.</div>
+</div></section>
+
+<section class="band" id="limits"><div class="wrap">
+  <h2>알고 쓰면 좋은 한계</h2>
+  <div class="grid" id="limitCards"></div>
+  <p class="small" style="margin-top:28px">출처: <a href="https://github.com/Jakeschincariol/instagram-agent-skill">Jakeschincariol/instagram-agent-skill</a> (MIT, 커밋 d03c56b)의 SKILL.md와 README를 바탕으로 정리. 수치(해시태그 5개 제한, 훅 점수 검증 결과)는 원작자 설명 기준이며, 인스타그램 정책이 바뀌면 인스타그램 쪽이 맞습니다. 작성일 2026-12-10.</p>
+</div></section>
+</main>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const skills=[
+ ['기획',[
+  ['/ig-viral','내 분야에서 지금 잘되는 릴스를 찾아 "계정 평균 대비 몇 배"로 순위를 매기고, 쓰인 훅 공식을 이름 붙여 스와이프 파일로 정리','분야, 참고 계정 10개 내외','스와이프 파일(swipe.md)'],
+  ['/ig-plan','한 주 게시 계획: 무엇을, 어떤 포맷으로, 언제, 그리고 소통할 계정 10개','이번 주 목표, 가진 소재','요일별 계획표 + 참여 목록'],
+  ['/ig-repurpose','긴 영상·팟캐스트·뉴스레터 하나를 한 주 분량 릴스·캐러셀로 쪼갬(각각 따로 봐도 이해되게)','원본 대본·글','릴스·캐러셀 기획 묶음']]],
+ ['제작',[
+  ['/ig-reel','아이디어 하나를 릴스로: 26개 훅 공식으로 훅 3개, 점수, 말할 대본, 화면 자막, 초 단위 비트시트','주제 한 줄, 목표 길이','훅 순위 + 대본 + 비트시트'],
+  ['/ig-caption','캡션 작성과 검사. 피드에서 "더 보기" 전에 보이는 약 125자를 먼저 보여 줌. 요청 1개, 해시태그 3개','게시물 내용, 검색어','캡션 + 검사 결과'],
+  ['/ig-carousel','캐러셀: 넘기게 만드는 표지, 장별 문구, 1080×1350 이미지 제작 안내','목록형·단계형 아이디어','슬라이드별 원고'],
+  ['/ig-story','오늘의 스토리 순서, 스티커별 역할, 상대가 먼저 DM하게 만드는 흐름','오늘 할 이야기, 팔 것','프레임별 스토리 시퀀스'],
+  ['/ig-human','AI 티 제거: 엠대시, 상투어 154개, 보이지 않는 문자를 없애고 5개 항목으로 채점','초안 아무거나','정리된 글 + 사람다움 점수']]],
+ ['소통',[
+  ['/ig-comment','남의 게시물에 다는 댓글. 게시물 성격에 맞춰 9가지 유형 중 선택. "🔥🔥🔥" 금지','상대 게시물 내용','댓글 후보'],
+  ['/ig-reply','내 게시물 댓글을 키워드·잠재고객·내용·질문·응원·잡음으로 나눠 중요한 순서로 답글','받은 댓글 목록','분류 + 답글 초안'],
+  ['/ig-dm','키워드 응답 DM, 첫 메시지, 협업 제안, 후속 메시지 딱 2번','상대 정보, 목적','DM 초안 세트']]],
+ ['점검',[
+  ['/ig-profile','프로필을 12개 항목 100점으로 채점하고 감점이 큰 순서로 이름·바이오·링크·하이라이트 수정','프로필 화면 내용','점수표 + 고친 문구'],
+  ['/ig-audit','이미 올린 게시물 사후 분석: 평균 대비 배수와 도달당 공유 수로 순위, 더 할 것과 그만둘 것','인사이트 수치, 지난 게시물','잘된 이유·안된 이유 보고']]]
+];
+document.getElementById('skillRows').innerHTML=skills.map(([g,rows])=>
+ `<tr class="grp"><td colspan="4">${esc(g)}</td></tr>`+rows.map(r=>`<tr><td class="cmd">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')).join('');
+
+const tools=[
+ ['hookscore.py','훅 점수','훅 후보를 5개 기준으로 채점해 순위를 매깁니다. "안녕하세요 여러분" 같은 인사·서론은 탈락시킵니다.','python3 hookscore.py hooks.txt\npython3 hookscore.py --hook "한 줄 훅"'],
+ ['beats.py','비트시트','말하는 속도로 줄마다 시간을 재서, 3초 넘는 훅·너무 긴 장면·구체성 없는 구간·처음으로 돌아가지 않는 엔딩을 표시합니다.','python3 beats.py script.txt --target 30'],
+ ['caption.py','캡션 검사','피드에 보이는 앞부분을 상자로 보여 주고 길이, 첫 줄, 해시태그 개수, 요청 개수, 검색어 포함 여부를 검사합니다.','python3 caption.py caption.txt --keywords "검색어1,검색어2"'],
+ ['humanize.py · detect.py','휴머나이저','보이지 않는 문자, 문장부호, 상투어를 자동으로 고치고, 고친 전후를 5개 항목으로 채점해 비교합니다.','python3 humanize.py draft.txt --report\npython3 detect.py before.txt after.txt'],
+ ['swipe.py','스와이프 파일','모은 릴스를 조회수가 아니라 "그 계정 평균의 몇 배"로 정렬하고 훅 공식을 붙여 줍니다.','python3 swipe.py captured.tsv --out ~/.claude/instagram/swipe.md']
+];
+document.getElementById('toolCards').innerHTML=tools.map(([f,t,d,c])=>
+ `<div class="card"><h3>${esc(t)} <span class="small">${esc(f)}</span></h3><p>${esc(d)}</p><div class="cb"><pre>${esc(c)}</pre><button class="copy" type="button">복사</button></div></div>`).join('');
+
+const week=[
+ ['월','/ig-plan + /ig-viral','이번 주 계획을 세우고, 분야에서 터진 릴스 5~10개로 스와이프 파일을 갱신'],
+ ['화','/ig-reel → /ig-human','릴스 1편 대본. 훅 점수 50점 미만이면 다시 쓰고, 비트시트로 길이 확인 후 촬영'],
+ ['수','/ig-caption + /ig-reply','어제 찍은 릴스 캡션 검사 후 게시(직접), 달린 댓글 정리와 답글'],
+ ['목','/ig-carousel 또는 /ig-repurpose','저장·공유를 노리는 캐러셀 1편, 또는 긴 콘텐츠 하나를 쪼개기'],
+ ['금','/ig-story + /ig-dm','스토리로 DM 대화를 열고, 반응한 사람에게 첫 메시지와 후속 메시지'],
+ ['매일','/ig-comment','소통 목록의 계정에 의견 있는 댓글 5~10개'],
+ ['월말','/ig-audit + /ig-profile','한 달 성과로 더 할 것과 그만둘 것을 정하고, 프로필 점수를 다시 매김']
+];
+document.getElementById('weekList').innerHTML=week.map(([d,s,t])=>`<li><div class="day">${esc(d)}</div><div><b>${esc(s)}</b><span>${esc(t)}</span></div></li>`).join('');
+
+const prompts=[
+ ['릴스','"신축 현장 안전관리자 1일 루틴으로 30초 릴스 만들어줘. 타깃은 건설업 취업 준비생. 훅 3개 점수 매겨서."'],
+ ['캡션','"이 릴스 캡션 써줘. 검색어는 \'안전관리자 채용\', \'건설안전기사\'. 마지막 요청은 댓글로 키워드 남기기."'],
+ ['프로필','"내 프로필 점수 매겨줘: 이름 OOO, 바이오 ..., 링크 ..., 하이라이트 3개 ..."'],
+ ['답글','"이 댓글 20개 분류해서 중요한 것부터 답글 써줘. 악플은 대응할지 말지도 판단해줘."'],
+ ['재가공','"이 40분 유튜브 대본으로 이번 주 릴스 3개, 캐러셀 2개 뽑아줘."'],
+ ['AI 티 제거','"이 캡션 AI 같은지 점수 매기고 고쳐줘." (한국어 글은 humanize-korean 스킬을 같이 쓰면 더 자연스럽습니다)']
+];
+document.getElementById('promptCards').innerHTML=prompts.map(([t,p])=>`<div class="card"><h3>${esc(t)}</h3><p style="color:var(--ink)">${esc(p)}</p></div>`).join('');
+
+const limits=[
+ ['게시·전송은 직접','스킬은 복사해서 쓸 원고까지만 만듭니다. 자동 게시·팔로우·DM 도구는 인스타그램 약관 위반으로 계정 제한을 받을 수 있습니다.'],
+ ['훅 점수는 "나쁜 훅 거르기"용','원작자 검증에서 나쁜 훅은 잘 걸렀지만(AUC 0.83), 괜찮은 훅 둘 중 무엇이 터질지는 거의 못 맞혔습니다(AUC 0.56). 약한 훅을 걸러낸 뒤에는 내 시청 지속 그래프를 믿으세요.'],
+ ['상투어 목록은 영어 기준','slop.json의 154개 표현은 영어입니다. 한국어 번역체·과장 표현은 humanize-korean 스킬로 다듬으세요. 보이지 않는 문자 제거는 언어와 무관하게 작동합니다.'],
+ ['탐지 점수는 로컬 추정치','GPTZero 같은 외부 탐지기를 호출하지 않습니다. 같은 신호를 흉내 낸 추정치이며 "탐지 불가"를 보장하지 않습니다.'],
+ ['플랫폼 수치는 바뀜','해시태그 상한(원작 기준 2025년 12월부터 5개) 같은 수치는 정책에 따라 달라집니다. 실제 앱과 다르면 앱을 따르세요.'],
+ ['지어내지 않음','숫자·고객·성과를 만들어 넣지 않습니다. 빈 자리는 표시해서 돌려주니 실제 값으로 채우세요.']
+];
+document.getElementById('limitCards').innerHTML=limits.map(([t,d])=>`<div class="card"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
+
+document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;
+ try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent='복사됨'}catch(_){b.textContent='복사 안 됨'}
+ setTimeout(()=>b.textContent='복사',1500)});
+
+const steps=[['아이디어','주제 한 줄'],['리서치','/ig-viral'],['대본','/ig-reel'],['캡션','/ig-caption'],['휴머나이저','/ig-human'],['사람이 게시','직접 확인']];
+const box=document.getElementById('flow'),svg=box.querySelector('svg');
+const draw=()=>{const W=box.clientWidth,H=box.clientHeight,narrow=W<620;
+ const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--acc').trim()||'#d42a52',ink=cs.getPropertyValue('--ink').trim(),mute=cs.getPropertyValue('--mute').trim(),panel=cs.getPropertyValue('--panel').trim(),line=cs.getPropertyValue('--line').trim(),sup=cs.getPropertyValue('--sup').trim();
+ let out='',pos=[];
+ if(!narrow){const n=steps.length,gap=14,bw=(W-gap*(n-1))/n,bh=Math.min(170,H-8),y=0;
+  steps.forEach((s,i)=>pos.push({x:i*(bw+gap),y,w:bw,h:bh}));}
+ else{const cols=2,gap=12,bw=(W-gap)/2,rows=3,bh=(H-gap*(rows-1))/rows;
+  steps.forEach((s,i)=>{const r=Math.floor(i/2),c=r%2?1-i%2:i%2;pos.push({x:c*(bw+gap),y:r*(bh+gap),w:bw,h:bh})});}
+ let path='M'+pos.map(p=>`${p.x+p.w/2},${p.y+p.h/2}`).join(' L');
+ out+=`<path d="${path}" fill="none" stroke="${acc}" stroke-width="3" stroke-dasharray="6 6" opacity=".55"/>`;
+ steps.forEach(([t,s],i)=>{const p=pos[i],last=i===steps.length-1,fill=last?acc:panel,tc=last?'#fff':ink,sc=last?'#ffe1d6':mute;
+  out+=`<rect x="${p.x+3}" y="${p.y+5}" width="${p.w-6}" height="${p.h-6}" rx="14" fill="${ink}" opacity=".08"/>`;
+  out+=`<rect x="${p.x}" y="${p.y}" width="${p.w-6}" height="${p.h-6}" rx="14" fill="${fill}" stroke="${last?acc:line}" stroke-width="1.5"/>`;
+  out+=`<circle cx="${p.x+24}" cy="${p.y+26}" r="13" fill="${last?'#fff':sup}"/><text x="${p.x+24}" y="${p.y+31}" text-anchor="middle" font-size="13" font-weight="700" fill="${last?acc:'#1b1420'}">${i+1}</text>`;
+  const fs=narrow?16:Math.max(15,Math.min(20,p.w/7));
+  out+=`<text x="${p.x+16}" y="${p.y+p.h-38}" font-size="${fs}" font-weight="700" fill="${tc}" font-family="IBM Plex Sans KR, Noto Sans KR, sans-serif">${esc(t)}</text>`;
+  out+=`<text x="${p.x+16}" y="${p.y+p.h-16}" font-size="13" fill="${sc}">${esc(s)}</text>`;});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=out;};
+const ro=new ResizeObserver(draw);ro.observe(box);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+</script>
+</body>
+</html>
