@@ -28,7 +28,7 @@
 
 ## 실행 순서
 1. **작업현황**: `docs/agent_status.html`의 `JOB`를 이번 실행으로 바꿔 https://claude.ai/artifact/89otDQXoXzXKDG8U1kpkd7 에 게시하고 연다 (CLAUDE.md 규칙).
-2. **제외 확정 반영**: `ArtifactData` `list`(url https://claude.ai/artifact/6o7keJV5TZ5rTWA77iKfpw, collection `excluded`)로 사용자가 제외 확정한 공고를 읽어 `user_excluded.json`(`{"items":[{"url","company","title","at"}]}`)에 그대로 저장한다. 되돌리기한 공고는 db에서 지워지므로 목록을 통째로 덮어쓴다.
+2. **제외 확정 반영**: `ArtifactData` `list`(12/23부터는 claude-artifacts 서버의 `db_list`, slug 2eee116d-6e4f-49fd-a05b-8c737d8f5754, `as_file: true`)(url https://claude.ai/artifact/6o7keJV5TZ5rTWA77iKfpw, collection `excluded`)로 사용자가 제외 확정한 공고를 읽어 `user_excluded.json`(`{"items":[{"url","company","title","at"}]}`)에 그대로 저장한다. 되돌리기한 공고는 db에서 지워지므로 목록을 통째로 덮어쓴다.
 3. **ChatGPT 신규 공고 검색**: `mcp__openai__ask_chatgpt`(model `gpt-5-search-api`)로 위 조건의 "현재 접수 중인 안전관리자 신입" 공고와 "안전 분야 인턴(채용연계형·체험형)" 공고, "대학 교직원 안전 신입" 공고를 대기업 계열 / 외국계 / 종합건설·설계사 / 공공기관·협회로 나눠 검색한다. 분당 한도(429)에 걸리면 웹 검색으로 대신 확인하고 다음 호출을 이어 간다.
 4. **검증·추가**: `postings.json`·`user_excluded.json`에 없는 url만 후보로 보고, 본문에서 경력 요건·마감일·고용형태를 확인한다. 조건에 맞으면 아래 형식으로 추가하고 `first_seen`=오늘, `via`="ChatGPT 웹 검색"으로 둔다. 안 맞으면 `excluded.json`에 사유와 함께 적는다.
 5. **내용 채우기 (신규 공고)**: ChatGPT로 신입 초봉(대졸 초임·연도·근거 URL), 전체 직원 수(사업보고서·알리오·국민연금·기업정보, 기준 시점·URL), 주요 복지(기숙사·사택·자녀학자금·주택대출·주거지원, 근거 URL)를 찾아 채운다. 못 찾은 값은 비워 둔다(브리핑에 "확인 못 함").
