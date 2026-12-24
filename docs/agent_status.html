@@ -1,3 +1,6 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
 <title>에이전트 작업현황</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -104,12 +107,12 @@ h1{font-size:28px;font-weight:700;margin:0;text-wrap:balance}
 <script>
 /* 작업 데이터 — 에이전트를 맡길 때마다 이 블록만 고친다 (progress: 0~100) */
 var JOB={
-  updated:"2026-12-23 20:05",updatedISO:"2026-12-23T20:05:00+09:00",
-  main:{name:"메인 에이전트",task:"12/23 안전관리자 신입 채용 브리핑 (매일 20시 예약) · 완료",note:"브리핑 25건 · 신규 0 · 3일 내 마감 0 · 마감 1건 삭제 · 메일 발송 · 수집기 12/16 이후 멈춤"},
+  updated:"2026-12-24 20:05",updatedISO:"2026-12-24T20:05:00+09:00",
+  main:{name:"메인 에이전트",task:"12/24 안전관리자 신입 채용 브리핑 (매일 20시 예약) · 완료",note:"새 컨테이너에서 비공개 자료 복구 · 브리핑 27건 · 신규 2 · 3일 내 마감 1 · 마감 1건 삭제 · 메일 발송 · 수집기 12/16 이후 멈춤"},
   subs:[
    {name:"제외 확정 반영",order:"아티팩트 db excluded → user_excluded.json",status:"done",progress:100,task:"제외 확정 목록",result:"64건 · 변동 없음"},
-   {name:"신규 검색",order:"ChatGPT · 사람인(삼성물산 포함)",status:"done",progress:100,task:"ChatGPT 2건 · 삼성물산 10건",result:"신규 0건 · 삼성물산 7건 유지"},
-   {name:"마감 삭제·매칭·빌드",order:"prune.py · match.py · build.py · mail.py",status:"done",progress:100,task:"매칭 51건",result:"마감 1건(영풍) 삭제 · 브리핑 25건"},
+   {name:"신규 검색",order:"ChatGPT · 사람인(삼성물산 포함)",status:"done",progress:100,task:"ChatGPT 3건 · 삼성물산 21건",result:"신규 2건(한남대·삼성물산 김포) · 제외 3항목"},
+   {name:"마감 삭제·매칭·빌드",order:"prune.py · match.py · build.py · mail.py",status:"done",progress:100,task:"매칭 52건 (자격·매칭 자료 복구)",result:"마감 1건 삭제 · 브리핑 27건"},
    {name:"게시·메일·푸시",order:"Artifact · Gmail · git",status:"done",progress:100,task:"",result:"브리핑 갱신 · 메일 발송 · 푸시"}
   ]
 };
@@ -156,3 +159,6 @@ function fmtEl(ms){var t=Math.max(0,Math.floor(ms/1000)),m=Math.floor(t/60),x=t%
   document.getElementById('note').textContent=JOB.main.note+' 주황색은 결과를 찾아 반영한 항목입니다.';
 })();
 </script>
+</body></html>
+
+</body></html>
