@@ -107,13 +107,13 @@ h1{font-size:28px;font-weight:700;margin:0;text-wrap:balance}
 <script>
 /* 작업 데이터 — 에이전트를 맡길 때마다 이 블록만 고친다 (progress: 0~100) */
 var JOB={
-  updated:"2026-12-25 (요청 처리)",updatedISO:"2026-12-25T10:00:00+09:00",
-  main:{name:"메인 에이전트",task:"범위 확대: 중견기업·대기업 정규직 안전관리자 추가 · 완료",note:"사람인 중견기업 필터 375건 + 대기업 필터 322건 스캔 → 신입 가능 정규직 안전 33건 추가 · 브리핑 69건"},
+  updated:"2026-12-25 20:10",updatedISO:"2026-12-25T20:10:00+09:00",
+  main:{name:"메인 에이전트",task:"12/25 정기 브리핑 · 완료",note:"제외 확정 94건(+30) · 신규 검색 0건 · 브리핑 39건(오늘 추가분 12건) · 3일 내 마감 3건"},
   subs:[
-   {name:"중견기업 스캔",order:"사람인 company_type=scale003",status:"done",progress:100,task:"10개 키워드 × 3쪽",result:"375건 → 정규직 신입 가능 44건 → 23건 추가"},
-   {name:"대기업 스캔",order:"사람인 company_type=scale001",status:"done",progress:100,task:"10개 키워드 × 3쪽",result:"322건 → 16건 → 10건 추가"},
-   {name:"원문 확인·선별",order:"view-detail",status:"done",progress:100,task:"전문건설·보조·전기·자격 미충족 제외",result:"33건 추가 · 27건 제외"},
-   {name:"브리핑 갱신",order:"match · build · 게시 · 푸시",status:"done",progress:100,task:"",result:"브리핑 69건 · README 규칙 반영"}
+   {name:"제외 확정 반영",order:"db_list excluded",status:"done",progress:100,task:"user_excluded.json",result:"94건 (+30, 오늘 범위 확대분)"},
+   {name:"신규 검색",order:"ChatGPT + 사람인 상장/중견/대기업·삼성물산",status:"done",progress:100,task:"약 1,450건 스캔",result:"신규 0건 · 제외 12건"},
+   {name:"마감 삭제·매칭·브리핑",order:"prune · match · build",status:"done",progress:100,task:"",result:"마감 삭제 0 · 매칭 94 · 브리핑 39건"},
+   {name:"게시·메일·푸시",order:"artifact · Gmail · git",status:"done",progress:100,task:"",result:"브리핑 갱신 · 메일 발송 · 푸시"}
   ]
 };
 
