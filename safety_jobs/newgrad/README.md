@@ -26,6 +26,9 @@
 ## 삼성물산 공고 (12/20 사용자 요청)
 - 삼성물산(건설·리조트 등) 안전관리 공고는 예전에 제외했거나 제외 확정했더라도, 경력 요건이 있어도, 지금 접수 중이면 다시 올린다(`keep_exp: true`, `samsung: true`). 매일 사람인에서 "삼성물산"으로 검색해 열린 안전 공고를 확인하고, 마감되면 지운다. 보건관리자·사무·파견·시공 직무는 제외.
 
+## 범위 확대 (12/25 사용자 요청)
+- 코스피·코스닥 상장사의 **정규직** 안전관리자(안전보건·EHS) 공고는 기업 규모와 관계없이 넣는다(신입 가능·경력무관인 것, `group: etc`, `listed`에 코스피/코스닥). 매일 사람인에서 안전관리자·산업안전·안전보건·EHS·환경안전 등으로 검색해 상장 여부를 네이버 증권 목록(m.stock.naver.com/api/stocks/marketValue)과 회사명으로 맞춰 본다. 경력 N년 이상 필수, 전기·소방 안전관리자, 총무·영업 위주 직무는 그대로 뺀다.
+
 ## 실행 순서
 1. **작업현황**: `docs/agent_status.html`의 `JOB`를 이번 실행으로 바꿔 https://claude.ai/artifact/89otDQXoXzXKDG8U1kpkd7 에 게시하고 연다 (CLAUDE.md 규칙).
 2. **제외 확정 반영**: `ArtifactData` `list`(12/23부터는 claude-artifacts 서버의 `db_list`, slug 2eee116d-6e4f-49fd-a05b-8c737d8f5754, `as_file: true`)(url https://claude.ai/artifact/6o7keJV5TZ5rTWA77iKfpw, collection `excluded`)로 사용자가 제외 확정한 공고를 읽어 `user_excluded.json`(`{"items":[{"url","company","title","at"}]}`)에 그대로 저장한다. 되돌리기한 공고는 db에서 지워지므로 목록을 통째로 덮어쓴다.
