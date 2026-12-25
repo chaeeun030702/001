@@ -3,6 +3,7 @@
   python3 safety_jobs/newgrad/mail.py [YYYY-MM-DD]
 출력: safety_jobs/newgrad/out/mail_YYYY-MM-DD.html (Gmail htmlBody로 그대로 사용)
 """
+import certtext
 import datetime, html, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -77,7 +78,7 @@ def build(today):
 <p style="margin:16px 0 0;font-size:12px;color:#737373">파란 글씨 = 오늘 새로 찾은 공고 · 빨간 날짜 = 3일 이내 마감 · 주황 = 계약직. 지원 전 원문을 확인하세요.</p></div>'''
     os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
     out = os.path.join(HERE, 'out', f'mail_{today.isoformat()}.html')
-    open(out, 'w').write(body)
+    open(out, 'w').write(certtext.fix(body))
     print(out, 'new', len(new), 'urgent', len(urg))
 
 

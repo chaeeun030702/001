@@ -6,6 +6,7 @@ postings.json(공고) · excluded.json(조건 밖 공고)을 읽어 한 파일 H
 마감일이 지난 공고, 사용자가 '제외 확정'한 공고(user_excluded.json, 아티팩트 db의 excluded 컬렉션 사본), 매칭에서 경력 필수로 판정된 공고(exp_required)는 빼고, first_seen이 오늘인 공고는 '신규'(파란 글씨)로 표시한다.
 """
 import datetime, html, json, os, re, sys
+import certtext
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,7 +43,7 @@ def match_html(m):
     if 'now' not in m:
         return f'<span class="mi mt thin"><span class="ml">매칭</span>{E(m["kind"])}<small>{E(m.get("reason", ""))}</small></span>'
     g = 'g' if m['now'] >= 80 else 'y' if m['now'] >= 60 else 'r'
-    aft = f'<small>산업안전기사 취득 후 <b class="aft">{m["aft"]}%</b></small>' if m['aft'] > m['now'] else ''
+    aft = f'<small>산업안전기사 취득 후 <b class="aft">{m["aft"]}%</b></small>' if m['aft'] > m['now'] and not certtext.CERT else ''
     return (f'<span class="mi mt"><span class="ml">매칭</span><b class="ms {g}">{m["now"]}%</b>'
             f'<span class="jd {m["bucket"]}">{E(m["judgment"])}</span>{aft}<small>{E(m["kind"])}</small></span>')
 
@@ -55,7 +56,11 @@ def match_detail(m):
         for lab, now, aft in xs:
             st = '판단 불가' if now is None else '충족' if now >= 1 else '부분' if now > 0 else '미충족'
             if aft is not None and aft > (now or 0):
-                st += ' → 기사 취득 시 충족' if aft >= 1 else ' → 기사 취득 시 부분'
+                if certtext.CERT:
+                    now = aft
+                    st = ('충족' if aft >= 1 else '부분') + f' ({certtext.CERT} {certtext.CDATE} 취득)'
+                else:
+                    st += ' → 기사 취득 시 충족' if aft >= 1 else ' → 기사 취득 시 부분'
             out.append(f'<li><span class="st {"ok" if now and now >= 1 else "no"}">{st}</span> {E(lab)}</li>')
         return ''.join(out)
     rows = ''.join(f'<p><b>{k}</b> {E(v)}</p>' for k, v in (('맞는 점', m.get('up')), ('부족한 점', m.get('gap')), ('할 일', m.get('todo'))) if v)
@@ -198,7 +203,7 @@ def calendar(live, today, rid, M=None):
             cells.append(f'<div class="{cls}"><div class="cdn"><span>{lab}</span>{cnt}</div>{chips}</div>')
         d += datetime.timedelta(days=7)
     leg = ('<div class="clg"><span class="l-soon">3일 이내 마감</span><span class="l-new">신규(파란 글씨)</span><span class="l-ct">계약직(주황 테두리)</span>'
-           + ('<span><i class="cb now"></i>매칭 지금 지원 가능</span><span><i class="cb cert"></i>기사 취득 후</span>' if M else '') + '<span>칸의 회사를 누르면 공고로 이동</span></div>')
+           + ('<span><i class="cb now"></i>매칭 지금 지원 가능</span>' + ('' if certtext.CERT else '<span><i class="cb cert"></i>기사 취득 후</span>') if M else '') + '<span>칸의 회사를 누르면 공고로 이동</span></div>')
     nd = sum(1 for p in live if not p['deadline'][:4].isdigit())
     if gap:
         cells.append(f'<div class="cgap">{gap[0][0].month}/{gap[0][0].day} ~ {gap[-1][-1].month}/{gap[-1][-1].day} · 마감 공고 없음 ({len(gap)}주)</div>')
@@ -321,7 +326,7 @@ def build(today, M=None, CR=None, out=None):
 </main>
 <script>{js}</script></body></html>'''
     out = out or os.path.join(ROOT, 'docs', f'안전관리자_신입_채용_브리핑_{today.isoformat()}.html')
-    open(out, 'w').write(doc)
+    open(out, 'w').write(certtext.fix(doc))
     print(out, len(live), 'new', len(new), 'urgent', len(urgent))
     return out
 
