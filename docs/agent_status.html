@@ -107,13 +107,13 @@ h1{font-size:28px;font-weight:700;margin:0;text-wrap:balance}
 <script>
 /* 작업 데이터 — 에이전트를 맡길 때마다 이 블록만 고친다 (progress: 0~100) */
 var JOB={
-  updated:"2026-12-25 (요청 처리)",updatedISO:"2026-12-25T00:00:00+09:00",
-  main:{name:"메인 에이전트",task:"범위 확대: 코스피·코스닥 상장사 정규직 안전관리자 추가 · 완료",note:"사람인 12개 키워드 743건 스캔 → 상장사 정규직 46건 → 신입 가능 안전 직무 9건 추가 · 브리핑 35건대"},
+  updated:"2026-12-25 (요청 처리)",updatedISO:"2026-12-25T10:00:00+09:00",
+  main:{name:"메인 에이전트",task:"범위 확대: 중견기업·대기업 정규직 안전관리자 추가 · 완료",note:"사람인 중견기업 필터 375건 + 대기업 필터 322건 스캔 → 신입 가능 정규직 안전 33건 추가 · 브리핑 69건"},
   subs:[
-   {name:"상장사 목록",order:"네이버 증권 API",status:"done",progress:100,task:"코스피 936 · 코스닥 1,841",result:"2,777개 회사명"},
-   {name:"사람인 스캔",order:"12개 키워드 × 2쪽",status:"done",progress:100,task:"공고 743건",result:"상장사·정규직 46건"},
-   {name:"원문 확인·추가",order:"view-detail",status:"done",progress:100,task:"신입 가능·안전 직무 선별",result:"9건 추가 · 37건 제외"},
-   {name:"브리핑 갱신",order:"match · build · 게시 · 푸시",status:"done",progress:100,task:"",result:"브리핑 갱신 · 규칙 README 반영"}
+   {name:"중견기업 스캔",order:"사람인 company_type=scale003",status:"done",progress:100,task:"10개 키워드 × 3쪽",result:"375건 → 정규직 신입 가능 44건 → 23건 추가"},
+   {name:"대기업 스캔",order:"사람인 company_type=scale001",status:"done",progress:100,task:"10개 키워드 × 3쪽",result:"322건 → 16건 → 10건 추가"},
+   {name:"원문 확인·선별",order:"view-detail",status:"done",progress:100,task:"전문건설·보조·전기·자격 미충족 제외",result:"33건 추가 · 27건 제외"},
+   {name:"브리핑 갱신",order:"match · build · 게시 · 푸시",status:"done",progress:100,task:"",result:"브리핑 69건 · README 규칙 반영"}
   ]
 };
 
