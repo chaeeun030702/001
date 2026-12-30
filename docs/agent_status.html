@@ -107,12 +107,12 @@ h1{font-size:28px;font-weight:700;margin:0;text-wrap:balance}
 <script>
 /* 작업 데이터 — 에이전트를 맡길 때마다 이 블록만 고친다 (progress: 0~100) */
 var JOB={
-  updated:"2026-12-29 20:15",updatedISO:"2026-12-29T20:15:00+09:00",
-  main:{name:"메인 에이전트",task:"12/29 정기 브리핑 · 완료",note:"제외 확정 94건(변동 없음) · 신규 1건(여주에너지서비스) · 브리핑 39건 · 3일 내 마감 9건(오늘 2)"},
+  updated:"2026-12-30 20:15",updatedISO:"2026-12-30T20:15:00+09:00",
+  main:{name:"메인 에이전트",task:"12/30 정기 브리핑 · 완료",note:"제외 확정 94건(변동 없음) · 신규 0건 · 브리핑 37건 · 3일 내 마감 8건(내일 7)"},
   subs:[
    {name:"제외 확정 반영",order:"db_list excluded",status:"done",progress:100,task:"user_excluded.json",result:"94건, 어제와 같음"},
-   {name:"신규 검색",order:"ChatGPT + 사람인 상장/중견/대기업·삼성물산",status:"done",progress:100,task:"약 1,410건 스캔",result:"신규 1건 · 제외 4건"},
-   {name:"마감 삭제·매칭·브리핑",order:"prune · match · build",status:"done",progress:100,task:"",result:"마감 삭제 2 · 매칭 92 · 브리핑 39건"},
+   {name:"신규 검색",order:"ChatGPT + 사람인 상장/중견/대기업·삼성물산",status:"done",progress:100,task:"약 1,410건 스캔",result:"신규 0건 · 제외 11건"},
+   {name:"마감 삭제·매칭·브리핑",order:"prune · match · build",status:"done",progress:100,task:"",result:"마감 삭제 2 · 매칭 90 · 브리핑 37건"},
    {name:"게시·메일·푸시",order:"artifact · Gmail · git",status:"done",progress:100,task:"",result:"브리핑 갱신 · 메일 발송 · 푸시"}
   ]
 };
