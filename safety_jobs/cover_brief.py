@@ -213,7 +213,54 @@ def draft_body(d, analysis_cls="facts"):
 <tr><th>문항 출처</th><td>{e(m.get("questions", "-"))}</td></tr>{f'<tr><th>연봉 · 초봉</th><td>{e(d["pay"])} <span class="hint">(채용현황 브리핑 기준)</span></td></tr>' if d.get("pay") else ""}
 </tbody></table>
 {overview}<h3>기업 분석</h3><ul class="{analysis_cls}">{analysis}</ul></div>
-{"".join(qs)}'''
+{"".join(qs)}{attach_html()}'''
+
+
+ATTACH = []  # --attach 로 읽은 첨부 항목(교육이수내역 등) — 모든 초안 카드와 편집용 HTML 끝에 붙인다
+
+
+def load_attach(path):
+    """첨부 md(예: archive/10_education.md)를 읽는다. 형식:
+    ### 항목 이름
+    - 구분: 교육이수내역
+    - 기관/장소명: ...
+    - 시작년월: 2026.12
+    - 종료년월: 2026.12
+    활동내용 문단(빈 줄로 나눈 여러 문단 가능)
+    2026-12-31 사용자 요청: 사람인 '경험/활동/교육' 입력용 교육이수내역을 모든 자소서에 첨부."""
+    if not path:
+        return []
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError:
+        print(f"[attach] {path} 없음", file=sys.stderr)
+        return []
+    items = []
+    for block in re.split(r"^### ", text, flags=re.M)[1:]:
+        head, _, rest = block.partition("\n")
+        fields, body = [], []
+        for l in rest.splitlines():
+            fm = re.match(r"- ([^:]+):\s*(.*)", l)
+            if fm and not body:
+                fields.append((fm.group(1).strip(), fm.group(2).strip()))
+            elif l.strip() and not l.startswith("<!--"):
+                body.append(l.strip())
+        items.append({"title": head.strip(), "fields": fields, "body": " ".join(body)})
+    return items
+
+
+def attach_html():
+    if not ATTACH:
+        return ""
+    out = ['<div class="attach"><h3>교육이수내역 (첨부)</h3><p class="hint">사람인 이력서 \'경험/활동/교육\' 칸에 그대로 넣는 내용입니다. 모든 자기소개서에 함께 붙입니다.</p>']
+    for it in ATTACH:
+        rows = "".join(f"<tr><th>{e(k)}</th><td>{e(v)}</td></tr>" for k, v in it["fields"])
+        n = count(it["body"])
+        out.append(f'<div class="att"><h4>{e(it["title"])}</h4><table class="kv"><tbody>{rows}</tbody></table>'
+                   f'<div class="ans" contenteditable="true" spellcheck="false"><p>{e(it["body"])}</p></div>'
+                   f'<p class="hint">활동내용 {n:,}자(공백 포함)</p></div>')
+    out.append("</div>")
+    return "".join(out)
 
 
 def render_letter(d, today):
@@ -511,6 +558,7 @@ thead th{font-size:12px;font-weight:600;color:var(--cap);background:var(--alt1)}
 .co{font-size:18px;font-weight:700;color:var(--strong);margin-right:4px}
 .ttl{flex-basis:100%;font-size:13px;color:var(--sub);padding-left:20px}
 .draft .body{padding:0 16px 16px;border-top:1px solid var(--divider)}
+.attach{margin-top:18px;border-top:1px solid var(--divider);padding-top:12px} .att{margin-top:10px}
 .kv{margin-top:12px} .kv th{width:120px;font-size:12px;color:var(--cap);font-weight:600;background:var(--alt1)}
 .facts{margin:0;padding-left:18px;font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:4px}
 .q{margin-top:16px;border:1px solid var(--border);border-radius:12px;overflow:hidden}
@@ -842,8 +890,10 @@ def main():
     ap.add_argument("--stamp", help="편집용 HTML 파일명 날짜(기본 오늘 KST, YYYY.MM.DD) — letters/<id>_<stamp>.html")
     ap.add_argument("--history", help="아티팩트에 이미 있는 파일 경로 목록(줄마다 하나 또는 JSON) — 이전 날짜 편집용 HTML 링크 표시")
     ap.add_argument("--expired-out", help="보관 기간(7일)이 지난 briefing_*.html 경로를 적을 파일 — 게시할 때 null 로 지움")
+    ap.add_argument("--attach", help="모든 자소서 끝에 붙일 첨부 md(교육이수내역 등, 예: archive/10_education.md)")
     ap.add_argument("--answers", help="저장된 답변(아티팩트 db answers 컬렉션: JSON 목록 또는 문서별 JSON 폴더) — 당초 초안과 비교해 표시")
     args = ap.parse_args()
+    ATTACH[:] = load_attach(args.attach)
     now = dt.datetime.now(KST)
     today = dt.date.fromisoformat(args.today) if args.today else now.date()
     root = Path(args.drafts)
