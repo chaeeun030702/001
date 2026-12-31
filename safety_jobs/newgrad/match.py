@@ -14,6 +14,21 @@ PRIV = os.path.join(HERE, 'private')
 _pp = os.path.join(PRIV, 'profile.json')
 PROFILE = json.load(open(_pp)) if os.path.exists(_pp) else {}
 HAS_CERT = bool(PROFILE.get('cert'))
+# ISO 45001 심사원 과정 이수(private/profile.json의 iso45001) → 공고 본문에 ISO 45001·안전보건경영시스템이 나오면 우대 항목으로 충족 처리
+HAS_ISO = bool(PROFILE.get('iso45001'))
+ISO_RE = re.compile(r'ISO\s*-?\s*45001|45001|안전보건\s*경영\s*(?:시스템|체계|체제)|OHSMS|KOSHA[\s-]*MS', re.I)
+ISO_LAB = 'ISO 45001 안전보건경영시스템 (심사원 과정 이수 · ' + (PROFILE.get('iso45001') or {}).get('issue_date', '') + ')'
+
+
+def add_iso(p, req, pref):
+    if not HAS_ISO:
+        return req, pref
+    text = ' '.join(str(p.get(k) or '') for k in ('qualification', 'preferred', 'detail_text', 'title'))
+    if not ISO_RE.search(text) or any(ISO_LAB == x[0] for x in req + pref):
+        return req, pref
+    # KOSHA-MS만 나오면 관련 역량으로 절반 인정
+    v = 1.0 if re.search(r'ISO\s*-?\s*45001|45001|안전보건\s*경영|OHSMS', text, re.I) else 0.5
+    return req, pref + [(ISO_LAB, v, v)]
 sys.path.insert(0, HERE)
 import match_auto as auto  # noqa: E402
 
@@ -69,6 +84,7 @@ def main():
         if s is not None:
             req = [tuple(x) for x in s.get('req', [])]
             pref = [tuple(x) for x in s.get('pref', [])]
+            req, pref = add_iso(p, req, pref)
             gate = held(s.get('gate', 'none'))
             now, aft = score(req, pref, s.get('career', 1.0), ind, HAS_CERT), score(req, pref, s.get('career', 1.0), ind, True)
             out[u] = dict(kind='직접 채점', gate=gate, bucket=bucket(gate), now=now, aft=aft, judgment=judgment(gate, now),
@@ -90,12 +106,13 @@ def main():
             out[u] = dict(kind='근거 부족', bucket='thin', reason='자동 채점: 요건 미기재')
             continue
         g = held(a['gate'])
+        a['req'], a['pref'] = add_iso(p, [tuple(x) for x in a['req']], [tuple(x) for x in a['pref']])
         now, aft = score(a['req'], a['pref'], 0.0 if a['gate'] == 'exp' else 1.0, ind, HAS_CERT), score(a['req'], a['pref'], 0.0 if a['gate'] == 'exp' else 1.0, ind, True)
         out[u] = dict(kind='자동 채점', gate=g, bucket=bucket(g), now=now, aft=aft, judgment=judgment(g, now),
                       req=a['req'], pref=a['pref'], up='', gap='', todo='', brief=a.get('brief', False))
     json.dump(out, open(os.path.join(PRIV, 'match.json'), 'w'), ensure_ascii=False, indent=1)
     from collections import Counter
-    print('match', len(out), Counter(v['bucket'] for v in out.values()), '· 보유 자격:', PROFILE.get('cert') or '없음')
+    print('match', len(out), Counter(v['bucket'] for v in out.values()), '· 보유 자격:', PROFILE.get('cert') or '없음', '· ISO 45001 심사원 과정' if HAS_ISO else '')
 
 
 if __name__ == '__main__':
