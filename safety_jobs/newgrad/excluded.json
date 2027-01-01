@@ -1009,6 +1009,30 @@
         "라인건설 55970602 (중견 건설 현장 · 모집분야 토목안전 3년 이상)",
         "부산주공 55969787 (안전/위험물 관리자 경력사원 · 상세 미기재)"
       ]
+    },
+    {
+      "reason": "1/1 신규 검색에서 제외",
+      "items": [
+        "ChatGPT: 두원에이앤씨(이미 제외) · 단성(신입 가능·안전관리자 여부 불분명) · 현대엘리베이터 현장 안전관리자(승강기 설치 현장직, 원문 미확인)",
+        "사람인: 신규 후보 없음 (여주에너지서비스 사람인 사본 55959976은 이미 브리핑에 있음)"
+      ]
+    },
+    {
+      "reason": "2027-01-01 마감으로 삭제",
+      "items": [
+        "에이에스엠케이(주) · [ASM/외국계반도체] EHS Specialist (안전보건관리자) · 2026-12-31 마감 · https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55606331",
+        "디엘이앤씨(주) · [DL이앤씨] 본사 CCTV관제사(안전관리) 채용 · 2026-12-31 마감 · https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55670099",
+        "(주)야스 · (주)야스 생산관리팀 안전파트 신입 및 경력사원 채용 · 2026-12-31 마감 · https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55667228",
+        "현대로템 · 안전관리자 상시인재 Pool · 2026-12-31 마감 · https://www.jobkorea.co.kr/Recruit/GI_Read/50453282?Oem_Code=C1",
+        "롯데평택씨케이(주) · 롯데평택씨케이주식회사 산업안전관리자 /평택근무 · 2026-12-31 마감 · https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55722760",
+        "(주)발렉스서비스 · [안전보건1그룹] 사업장 안전/보건관리자 정규직 채용 — 안전관리자 · 2026-12-31 마감 · https://linkareer.com/activity/369740",
+        "SK에코플랜트(주) · 외국어 가능 안전관리자 촉탁직 채용 · 2026-12-31 마감 · https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55798242",
+        "삼성물산(주) 에버랜드리조트 · [삼성물산 리조트조경] 김포한양현장(안전관리/조경시공) 계약직 — 건설안전 · 2026-12-31 마감 · https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55922829",
+        "(주)성도이엔지 · 건설현장 안전관리자 채용 · 2026-12-31 마감 · https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55912355",
+        "엘에스엠앤엠(주) · 각 부문 상시지원 — 안전혁신활동 기획·실행 · 2026-12-31 마감 · https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55828722",
+        "(주)삼천리모터스 · [삼천리 그룹] Admin, 산업안전보건 인재 모집 · 2026-12-31 마감 · https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55645508",
+        "아티엔스코리아(주) · 환경안전팀 사원 (정규직) · 2026-12-31 마감 · https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55720443"
+      ]
     }
   ]
 }
