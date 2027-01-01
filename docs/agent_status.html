@@ -107,13 +107,13 @@ h1{font-size:28px;font-weight:700;margin:0;text-wrap:balance}
 <script>
 /* 작업 데이터 — 에이전트를 맡길 때마다 이 블록만 고친다 (progress: 0~100) */
 var JOB={
-  updated:"2027-01-01 20:15",updatedISO:"2027-01-01T20:15:00+09:00",
-  main:{name:"메인 에이전트",task:"1/1 정기 브리핑 · 완료",note:"제외 확정 94건(변동 없음) · 신규 1건(엘티삼보) · 마감 삭제 11건 · 브리핑 31건 · 3일 내 마감 2건"},
+  updated:"2027-01-02 09:00",updatedISO:"2027-01-02T09:00:00+09:00",
+  main:{name:"메인 에이전트",task:"직접 조사 vs ChatGPT 결과 비교 · 완료",note:"ChatGPT 호출 없음 · 새로 찾은 공고 8건 + 조건 확인 4건 · 브리핑 오류 5건 수정"},
   subs:[
-   {name:"제외 확정 반영",order:"db_list excluded",status:"done",progress:100,task:"user_excluded.json",result:"94건, 어제와 같음"},
-   {name:"신규 검색",order:"ChatGPT + 사람인 상장/중견/대기업·삼성물산",status:"done",progress:100,task:"약 1,370건 스캔",result:"신규 1건 · 제외 3건"},
-   {name:"마감 삭제·매칭·브리핑",order:"prune · match · build",status:"done",progress:100,task:"산업안전기사·ISO 45001 반영",result:"마감 삭제 11 · 매칭 77 · 브리핑 31건"},
-   {name:"게시·메일·푸시",order:"artifact · Gmail · git",status:"done",progress:100,task:"",result:"브리핑 갱신 · 메일 발송 · 푸시"}
+   {name:"안전 전문 게시판",order:"isafety · hamstersafety",status:"done",progress:100,task:"글 240건",result:"새 후보 대부분 여기서 발견"},
+   {name:"공공·대기업 채용",order:"잡알리오 · SK Careers · 링커리어",status:"done",progress:100,task:"목록 확인",result:"추가 후보 없음"},
+   {name:"일반 채용 포털",order:"사람인 · 인크루트 · 웹 검색",status:"done",progress:100,task:"키워드 검색과 원문 확인",result:"접수 상태 점검으로 마감 공고 발견"},
+   {name:"비교 아티팩트",order:"ChatGPT 발굴분과 대조",status:"done",progress:100,task:"16건 비교",result:"새 아티팩트 게시 · 브리핑 26건으로 수정"}
   ]
 };
 

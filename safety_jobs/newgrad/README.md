@@ -30,6 +30,10 @@
 - 코스피·코스닥 상장사의 **정규직** 안전관리자(안전보건·EHS) 공고는 기업 규모와 관계없이 넣는다(신입 가능·경력무관인 것, `group: etc`, `listed`에 코스피/코스닥). 매일 사람인에서 안전관리자·산업안전·안전보건·EHS·환경안전 등으로 검색해 상장 여부를 네이버 증권 목록(m.stock.naver.com/api/stocks/marketValue)과 회사명으로 맞춰 본다. 경력 N년 이상 필수, 전기·소방 안전관리자, 총무·영업 위주 직무는 그대로 뺀다.
 - **중견기업·대기업 정규직도 포함** (12/25 사용자 요청): 사람인 검색에 `company_type=scale003`(중견기업)·`scale001`(대기업) 필터를 걸어 안전관리자·산업안전·안전보건·EHS 등으로 찾고, 신입 가능한 정규직 안전 직무를 넣는다. 중견 건설사 현장 정규직도 포함, 전문건설·설비 시공사, 보조원·패트롤·파견, 사용자가 제외 확정한 회사는 뺀다.
 
+## 접수 상태 확인 (1/2 추가)
+- `prune.py`를 돌리기 전에 매일 `python3 safety_jobs/newgrad/live_check.py`를 실행한다. "채용 시 마감"으로 저장된 사람인 공고도 원문을 열어, 이미 닫혔으면 실제 마감일을 적어 지워지게 한다.
+- 신규 후보를 거를 때 회사 이름이 전에 나왔다는 이유로 건너뛰지 않는다. 공고 번호로만 비교한다.
+
 ## 실행 순서
 1. **작업현황**: `docs/agent_status.html`의 `JOB`를 이번 실행으로 바꿔 https://claude.ai/artifact/89otDQXoXzXKDG8U1kpkd7 에 게시하고 연다 (CLAUDE.md 규칙).
 2. **제외 확정 반영**: `ArtifactData` `list`(12/23부터는 claude-artifacts 서버의 `db_list`, slug 2eee116d-6e4f-49fd-a05b-8c737d8f5754, `as_file: true`)(url https://claude.ai/artifact/6o7keJV5TZ5rTWA77iKfpw, collection `excluded`)로 사용자가 제외 확정한 공고를 읽어 `user_excluded.json`(`{"items":[{"url","company","title","at"}]}`)에 그대로 저장한다. 되돌리기한 공고는 db에서 지워지므로 목록을 통째로 덮어쓴다.
