@@ -189,7 +189,15 @@ def check(path, names, canon):
     # 2026-12-30 사용자 요청: 모든 자기소개서에 ISO 45001 국제심사원 과정 수료증, 합격증(2026.12.30) 내용을 넣는다
     if not re.search(r"ISO\s*45001[^.。]{0,40}(수료증|합격증)|(수료증|합격증)[^.。]{0,40}ISO\s*45001", whole):
         errs.append("ISO 45001 국제심사원 과정 수료증, 합격증(2026년 12월 30일) 문장이 답변에 없음")
-    if canon.get("아버지·진로 변경") and not has("아버지·진로 변경"):
+    # 2027-01-02 사용자 요청: 블라인드 채용(머리말 tags 에 '블라인드')은 가족관계가 드러나지 않게
+    # 아버지 문단 대신 guide 의 '### 확정 문안 (블라인드용 진로 변경)' 블록을 쓴다.
+    blind = "블라인드" in str(meta.get("tags", ""))
+    if blind:
+        if canon.get("블라인드용 진로 변경") and not has("블라인드용 진로 변경"):
+            errs.append("블라인드 채용: 확정 문안(블라인드용 진로 변경) 원문이 답변에 없음")
+        if re.search(r"아버지|부모님|어머니", whole):
+            errs.append("블라인드 채용: 가족관계(아버지, 부모님 등)가 답변에 드러남")
+    elif canon.get("아버지·진로 변경") and not has("아버지·진로 변경"):
         errs.append("확정 문안(아버지·진로 변경) 원문이 답변에 없음 — 줄였다면 보고에 적을 것")
     long_form = has("졸업연구 동기") or has("졸업연구 연결")
     if canon.get("졸업연구"):
