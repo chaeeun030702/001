@@ -107,13 +107,12 @@ h1{font-size:28px;font-weight:700;margin:0;text-wrap:balance}
 <script>
 /* 작업 데이터 — 에이전트를 맡길 때마다 이 블록만 고친다 (progress: 0~100) */
 var JOB={
-  updated:"2027-01-02 10:20",updatedISO:"2027-01-02T10:20:00+09:00",
-  main:{name:"메인 에이전트",task:"브리핑 공고 접수 상태 확인 · 완료",note:"35건 확인 · 마감 6건 삭제 · 확인 못 함 2건 · 브리핑 29건"},
+  updated:"2027-01-02 10:40",updatedISO:"2027-01-02T10:40:00+09:00",
+  main:{name:"메인 에이전트",task:"포스코DX 포항 계약직 추가 · 완료",note:"원문 확인 후 추가 · 1/4 오전 11시 마감 · 브리핑 30건"},
   subs:[
-   {name:"사람인 공고",order:"live_check.py",status:"done",progress:100,task:"21건",result:"모두 접수 중"},
-   {name:"잡코리아 공고",order:"web-fetch 에이전트",status:"done",progress:100,task:"7건 원문 확인",result:"마감 5건 · 접수 중 2건"},
-   {name:"그 밖의 사이트",order:"링커리어 · 기관 채용 페이지 · 피플앤잡",status:"done",progress:100,task:"7건",result:"접수 중 4건 · 내려간 공고 1건 · 확인 못 함 2건"},
-   {name:"브리핑 갱신",order:"artifact · git",status:"done",progress:100,task:"",result:"29건"}
+   {name:"공고 찾기",order:"인크루트 · 잡코리아 (web-fetch 에이전트)",status:"done",progress:100,task:"접수 중인 공고 확인",result:"1건 · 1/4 11시 마감"},
+   {name:"원문 확인",order:"포스코그룹 채용 홈페이지",status:"done",progress:100,task:"자격요건 · 전형",result:"신입 가능"},
+   {name:"브리핑 갱신",order:"artifact · git",status:"done",progress:100,task:"",result:"30건"}
   ]
 };
 
