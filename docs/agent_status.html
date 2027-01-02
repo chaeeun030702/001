@@ -107,13 +107,13 @@ h1{font-size:28px;font-weight:700;margin:0;text-wrap:balance}
 <script>
 /* 작업 데이터 — 에이전트를 맡길 때마다 이 블록만 고친다 (progress: 0~100) */
 var JOB={
-  updated:"2027-01-02 09:00",updatedISO:"2027-01-02T09:00:00+09:00",
-  main:{name:"메인 에이전트",task:"직접 조사 vs ChatGPT 결과 비교 · 완료",note:"ChatGPT 호출 없음 · 새로 찾은 공고 8건 + 조건 확인 4건 · 브리핑 오류 5건 수정"},
+  updated:"2027-01-02 10:00",updatedISO:"2027-01-02T10:00:00+09:00",
+  main:{name:"메인 에이전트",task:"브리핑 조사 방식을 Claude 직접 조사로 변경 · 완료",note:"직접 찾은 공고 9건 추가 · 브리핑 35건 · 예약 작업에서 ChatGPT 호출 제거"},
   subs:[
-   {name:"안전 전문 게시판",order:"isafety · hamstersafety",status:"done",progress:100,task:"글 240건",result:"새 후보 대부분 여기서 발견"},
-   {name:"공공·대기업 채용",order:"잡알리오 · SK Careers · 링커리어",status:"done",progress:100,task:"목록 확인",result:"추가 후보 없음"},
-   {name:"일반 채용 포털",order:"사람인 · 인크루트 · 웹 검색",status:"done",progress:100,task:"키워드 검색과 원문 확인",result:"접수 상태 점검으로 마감 공고 발견"},
-   {name:"비교 아티팩트",order:"ChatGPT 발굴분과 대조",status:"done",progress:100,task:"16건 비교",result:"새 아티팩트 게시 · 브리핑 26건으로 수정"}
+   {name:"새 공고 추가",order:"8건 + 추가 조사",status:"done",progress:100,task:"원문 확인 후 등록",result:"9건 추가"},
+   {name:"조사 도구",order:"scan.py · live_check.py",status:"done",progress:100,task:"게시판 · 사람인 · 인크루트",result:"약 1,050건을 1분 안에 훑음"},
+   {name:"예약 작업 변경",order:"매일 20시",status:"done",progress:100,task:"ChatGPT 단계 제거",result:"오늘 저녁부터 적용"},
+   {name:"브리핑 게시",order:"artifact · git",status:"done",progress:100,task:"",result:"35건 · 신규 9건"}
   ]
 };
 
