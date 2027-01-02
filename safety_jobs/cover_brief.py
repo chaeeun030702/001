@@ -900,6 +900,8 @@ def main():
     ap.add_argument("--stamp", help="편집용 HTML 파일명 날짜(기본 오늘 KST, YYYY.MM.DD) — letters/<id>_<stamp>.html")
     ap.add_argument("--history", help="아티팩트에 이미 있는 파일 경로 목록(줄마다 하나 또는 JSON) — 이전 날짜 편집용 HTML 링크 표시")
     ap.add_argument("--expired-out", help="보관 기간(7일)이 지난 briefing_*.html 경로를 적을 파일 — 게시할 때 null 로 지움")
+    ap.add_argument("--only-briefing", action="store_true", help="신입 채용 브리핑(--briefing)에 지금 있는 공고의 초안만 화면에 보인다(2027-01-02 사용자 지침)")
+    ap.add_argument("--exclude-jobs", action="append", help="신입 채용 브리핑 db excluded 를 내려받은 JSON(문서마다 url) — --only-briefing 과 함께 그 공고 초안을 숨긴다")
     ap.add_argument("--link", action="append", help="브리핑 위쪽에 넣을 링크 '이름|경로'(여러 번 가능, 예: '공고 회사 비교|compare.html')")
     ap.add_argument("--attach", help="모든 자소서 끝에 붙일 첨부 md(교육이수내역 등, 예: archive/10_education.md)")
     ap.add_argument("--answers", help="저장된 답변(아티팩트 db answers 컬렉션: JSON 목록 또는 문서별 JSON 폴더) — 당초 초안과 비교해 표시")
@@ -924,6 +926,24 @@ def main():
     stamp = args.stamp or f"{today:%Y.%m.%d}"
     history = load_history(args.history)
     excluded = load_excluded(args.exclude)
+    # 2027-01-02 사용자 지침: 화면에는 신입 채용 브리핑(--briefing postings.json)에 지금 있는 업체 공고만 보인다.
+    # 브리핑에서 빠진 공고와 그 브리핑에서 제외 확정된 공고(--exclude-jobs, 문서마다 url)의 초안은 숨긴다(지우지는 않음).
+    if args.only_briefing:
+        live_urls = set()
+        for p in args.briefing or []:
+            try:
+                live_urls |= {x.get("url") for x in json.loads(Path(p).read_text(encoding="utf-8")).get("postings", [])}
+            except (OSError, ValueError, AttributeError):
+                pass
+        gone = set()
+        for path in args.exclude_jobs or []:
+            try:
+                data = json.loads(Path(path).read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            gone |= {x.get("url") if isinstance(x, dict) else x for x in (data or [])}
+        if live_urls:
+            excluded |= {d["id"] for d in drafts if d["meta"].get("url") not in live_urls or d["meta"].get("url") in gone}
     # 보관 기간(2026-10-18 사용자 요청): 편집용 HTML 은 최근 3일(오늘 포함), 브리핑 사본은 최근 7일.
     # 화면에 보이는 초안(제외 안 됨, 마감 전)만 오늘 편집용 HTML 을 만든다(아티팩트 파일 512개 한도).
     keep_letter = f"{today - dt.timedelta(days=LETTER_DAYS - 1):%Y.%m.%d}"
