@@ -249,6 +249,16 @@ def load_attach(path):
     return items
 
 
+def links_html(links):
+    """--link '이름|경로' 목록을 브리핑 위쪽 링크 줄로 만든다(예: 공고 회사 비교 페이지)."""
+    items = []
+    for x in links or ():
+        label, _, href = x.partition("|")
+        if href:
+            items.append(f'<a href="{e(href)}">{e(label)}</a>')
+    return f'<section class="card"><h2>함께 보기</h2><p>{" · ".join(items)}</p></section>\n' if items else ""
+
+
 def attach_html():
     if not ATTACH:
         return ""
@@ -454,7 +464,7 @@ def load_history(path):
         return [x.strip() for x in t.splitlines() if x.strip()]
 
 
-def render(drafts, today, now, excluded=(), postings=None, foreign=None):
+def render(drafts, today, now, excluded=(), postings=None, foreign=None, links=()):
     postings = postings or {"url": {}, "starter": {}}
     live = [d for d in drafts if (d["left"] is None or d["left"] >= 0) and d["id"] not in excluded]
     new = [d for d in live if d["meta"].get("written") == today.isoformat()]
@@ -501,7 +511,7 @@ def render(drafts, today, now, excluded=(), postings=None, foreign=None):
 </div></details>''')
 
     return PAGE.format(style=STYLE, script=SCRIPT + SAVE_SCRIPT + EXCLUDE_SCRIPT + REQUEST_SCRIPT, foreign=foreign_section(foreign, excluded, postings), date=f"{today:%Y-%m-%d}", weekday="월화수목금토일"[today.weekday()], gen=f"{now:%Y-%m-%d %H:%M}",
-                       tiles=tiles_html, table=table, cards="".join(cards) or "")
+                       tiles=tiles_html, table=table, cards="".join(cards) or "", links=links_html(links))
 
 
 STYLE = r"""<style>
@@ -780,7 +790,7 @@ PAGE = """<title>자기소개서 일일 브리핑</title>
 <header><div><div class="eyebrow">안전관리자 · 정규직 · 마감 5일 전 자동 작성</div><h1>자기소개서 일일 브리핑</h1></div>
 <div class="gen">{date} ({weekday}) · 생성 {gen} KST</div></header>
 <div class="tiles">{tiles}</div>
-<section class="card"><h2>마감순 초안</h2>{table}</section>
+{links}<section class="card"><h2>마감순 초안</h2>{table}</section>
 {foreign}
 <section class="card"><h2>제출 전 확인</h2><ul class="rules">
 <li><b>문항·글자수</b> 공고 원문과 대조 (추정 문항이면 교체)</li>
@@ -890,6 +900,7 @@ def main():
     ap.add_argument("--stamp", help="편집용 HTML 파일명 날짜(기본 오늘 KST, YYYY.MM.DD) — letters/<id>_<stamp>.html")
     ap.add_argument("--history", help="아티팩트에 이미 있는 파일 경로 목록(줄마다 하나 또는 JSON) — 이전 날짜 편집용 HTML 링크 표시")
     ap.add_argument("--expired-out", help="보관 기간(7일)이 지난 briefing_*.html 경로를 적을 파일 — 게시할 때 null 로 지움")
+    ap.add_argument("--link", action="append", help="브리핑 위쪽에 넣을 링크 '이름|경로'(여러 번 가능, 예: '공고 회사 비교|compare.html')")
     ap.add_argument("--attach", help="모든 자소서 끝에 붙일 첨부 md(교육이수내역 등, 예: archive/10_education.md)")
     ap.add_argument("--answers", help="저장된 답변(아티팩트 db answers 컬렉션: JSON 목록 또는 문서별 JSON 폴더) — 당초 초안과 비교해 표시")
     args = ap.parse_args()
@@ -933,7 +944,7 @@ def main():
     for d in drafts:
         d["pay"] = pay_of(d["meta"], postings)
         d["coinfo"] = saramin_info(d, postings)
-    page = render(drafts, today, now, excluded, postings, load_json_list(args.foreign))
+    page = render(drafts, today, now, excluded, postings, load_json_list(args.foreign), args.link)
     snap = f"briefing_{today:%Y.%m.%d}.html"
     keep_snap = f"briefing_{today - dt.timedelta(days=SNAP_DAYS - 1):%Y.%m.%d}.html"
     allsnaps = {p for p in history if re.fullmatch(r"briefing_\d{4}\.\d{2}\.\d{2}\.html", p)} | {snap}
