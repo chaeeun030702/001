@@ -187,6 +187,11 @@ def check(path, names, canon):
         c = canon.get(key)
         return bool(c) and re.sub(r"\s+", " ", c) in re.sub(r"\s+", " ", whole)
     # 2026-12-30 사용자 요청: 모든 자기소개서에 ISO 45001 국제심사원 과정 수료증, 합격증(2026.12.30) 내용을 넣는다
+    # 2027-01-02 사용자 요청: NEBOSH 는 본문에 '수강 중'으로만 넣는다(표준 문장 뒤 '현재 NEBOSH 과정을 수강 중입니다.')
+    if not re.search(r"NEBOSH[^.。]{0,20}수강", whole):
+        errs.append("NEBOSH '수강 중' 문장이 답변에 없음(자격 표준 문장 뒤 '현재 NEBOSH 과정을 수강 중입니다.')")
+    if re.search(r"NEBOSH[^.。]{0,15}(수료|합격|예정|취득)", whole):
+        errs.append("NEBOSH 는 '수강 중'으로만 — 취득, 수료, 합격, 예정 표현 금지")
     if not re.search(r"ISO\s*45001[^.。]{0,40}(수료증|합격증)|(수료증|합격증)[^.。]{0,40}ISO\s*45001", whole):
         errs.append("ISO 45001 국제심사원 과정 수료증, 합격증(2026년 12월 30일) 문장이 답변에 없음")
     # 2027-01-02 사용자 요청: 블라인드 채용(머리말 tags 에 '블라인드')은 가족관계가 드러나지 않게
