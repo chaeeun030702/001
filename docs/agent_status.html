@@ -107,12 +107,13 @@ h1{font-size:28px;font-weight:700;margin:0;text-wrap:balance}
 <script>
 /* 작업 데이터 — 에이전트를 맡길 때마다 이 블록만 고친다 (progress: 0~100) */
 var JOB={
-  updated:"2027-01-02 10:40",updatedISO:"2027-01-02T10:40:00+09:00",
-  main:{name:"메인 에이전트",task:"포스코DX 포항 계약직 추가 · 완료",note:"원문 확인 후 추가 · 1/4 오전 11시 마감 · 브리핑 30건"},
+  updated:"2027-01-02 20:05",updatedISO:"2027-01-02T20:05:00+09:00",
+  main:{name:"메인 에이전트",task:"1/2 정기 브리핑 · 완료",note:"Claude 직접 조사 · 신규 11건(저녁 1건) · 브리핑 31건 · 3일 내 마감 5건"},
   subs:[
-   {name:"공고 찾기",order:"인크루트 · 잡코리아 (web-fetch 에이전트)",status:"done",progress:100,task:"접수 중인 공고 확인",result:"1건 · 1/4 11시 마감"},
-   {name:"원문 확인",order:"포스코그룹 채용 홈페이지",status:"done",progress:100,task:"자격요건 · 전형",result:"신입 가능"},
-   {name:"브리핑 갱신",order:"artifact · git",status:"done",progress:100,task:"",result:"30건"}
+   {name:"제외 확정 반영",order:"db_list",status:"done",progress:100,task:"",result:"94건, 변동 없음"},
+   {name:"직접 조사",order:"scan.py · WebSearch",status:"done",progress:100,task:"약 1,070건 목록 · 새 글 135건",result:"1건 추가(일진전기) · 12건 제외"},
+   {name:"접수 상태·매칭·브리핑",order:"live_check · web-fetch 에이전트 · match · build",status:"done",progress:100,task:"사람인 44건 · 잡코리아 2건 확인",result:"새로 마감된 공고 없음 · 31건"},
+   {name:"게시·메일·푸시",order:"artifact · Gmail · git",status:"done",progress:100,task:"",result:"완료"}
   ]
 };
 
