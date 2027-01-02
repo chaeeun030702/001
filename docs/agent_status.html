@@ -107,13 +107,13 @@ h1{font-size:28px;font-weight:700;margin:0;text-wrap:balance}
 <script>
 /* 작업 데이터 — 에이전트를 맡길 때마다 이 블록만 고친다 (progress: 0~100) */
 var JOB={
-  updated:"2027-01-02 10:00",updatedISO:"2027-01-02T10:00:00+09:00",
-  main:{name:"메인 에이전트",task:"브리핑 조사 방식을 Claude 직접 조사로 변경 · 완료",note:"직접 찾은 공고 9건 추가 · 브리핑 35건 · 예약 작업에서 ChatGPT 호출 제거"},
+  updated:"2027-01-02 10:20",updatedISO:"2027-01-02T10:20:00+09:00",
+  main:{name:"메인 에이전트",task:"브리핑 공고 접수 상태 확인 · 완료",note:"35건 확인 · 마감 6건 삭제 · 확인 못 함 2건 · 브리핑 29건"},
   subs:[
-   {name:"새 공고 추가",order:"8건 + 추가 조사",status:"done",progress:100,task:"원문 확인 후 등록",result:"9건 추가"},
-   {name:"조사 도구",order:"scan.py · live_check.py",status:"done",progress:100,task:"게시판 · 사람인 · 인크루트",result:"약 1,050건을 1분 안에 훑음"},
-   {name:"예약 작업 변경",order:"매일 20시",status:"done",progress:100,task:"ChatGPT 단계 제거",result:"오늘 저녁부터 적용"},
-   {name:"브리핑 게시",order:"artifact · git",status:"done",progress:100,task:"",result:"35건 · 신규 9건"}
+   {name:"사람인 공고",order:"live_check.py",status:"done",progress:100,task:"21건",result:"모두 접수 중"},
+   {name:"잡코리아 공고",order:"web-fetch 에이전트",status:"done",progress:100,task:"7건 원문 확인",result:"마감 5건 · 접수 중 2건"},
+   {name:"그 밖의 사이트",order:"링커리어 · 기관 채용 페이지 · 피플앤잡",status:"done",progress:100,task:"7건",result:"접수 중 4건 · 내려간 공고 1건 · 확인 못 함 2건"},
+   {name:"브리핑 갱신",order:"artifact · git",status:"done",progress:100,task:"",result:"29건"}
   ]
 };
 
